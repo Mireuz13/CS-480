@@ -1,0 +1,44 @@
+{
+  "session": "session_01_programs_terminal_variables",
+  "title": "Un Programa es una Receta Exacta: Terminal, Funciones, Variables y Texto",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Escribes def hola() -> str: print(\"hola\") y la prueba dice assert None == 'hola'. ¿Qué pasó?",
+      "options": [
+        "La prueba está mal escrita",
+        "La función muestra el texto pero no lo devuelve, así que devuelve None; hay que usar return",
+        "Python no sabe imprimir la palabra hola",
+        "Falta instalar Python de nuevo"
+      ],
+      "correct_index": 1,
+      "explanation": "print solo muestra en pantalla. Las pruebas comparan lo que la función devuelve con return; sin return, una función devuelve None."
+    },
+    {
+      "id": "q2",
+      "question": "Si edad = \"30\", ¿qué resultado da int(edad) + 1?",
+      "options": [
+        "\"301\"",
+        "31",
+        "Un error TypeError",
+        "\"31\""
+      ],
+      "correct_index": 1,
+      "explanation": "int(\"30\") convierte el texto en el número 30, y 30 + 1 es 31. Sin la conversión, \"30\" + 1 daría TypeError."
+    },
+    {
+      "id": "q3",
+      "question": "Con texto = \"Python\", ¿qué devuelve texto[0] + texto[-1]?",
+      "options": [
+        "\"Py\"",
+        "\"yo\"",
+        "\"Pn\"",
+        "Un error porque -1 no es una posición válida"
+      ],
+      "correct_index": 2,
+      "explanation": "Las posiciones empiezan en 0, así que texto[0] es \"P\", y los índices negativos cuentan desde el final: texto[-1] es \"n\"."
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Este repositorio está diseñado para que puedas cursar **CS-480: Ingeniería de
 
 ## 1. Requisitos e Instalación en 60 Segundos
 
+> **¿Nunca has programado o nunca has usado una terminal?** Sigue primero la guía paso a paso [`week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md`](../week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md) y luego el [Módulo 00: Python desde Cero](../week_00_python_from_zero/README.md). Cuando termines su mini-proyecto (`mp00_rule_based_chatbot`), estarás listo para el Módulo 0A.
+
 Solo necesitas **Python 3.11+** y **[`uv`](https://docs.astral.sh/uv/)**:
 
 ```bash

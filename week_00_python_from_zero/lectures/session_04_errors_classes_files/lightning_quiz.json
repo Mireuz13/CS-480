@@ -1,0 +1,44 @@
+{
+  "session": "session_04_errors_classes_files",
+  "title": "Errores, Clases y Archivos: Listo para el Módulo 0A",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Un traceback termina en la línea IndexError: list index out of range. ¿Qué te dice esa última línea?",
+      "options": [
+        "En qué archivo está el error",
+        "Qué tipo de error ocurrió: pediste una posición que no existe en una lista",
+        "Que Python está mal instalado",
+        "Que la prueba está mal escrita"
+      ],
+      "correct_index": 1,
+      "explanation": "Un traceback se lee de abajo hacia arriba: la última línea dice qué pasó; las de arriba dicen en qué archivo y línea."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué es mejor except ValueError: que except: a secas?",
+      "options": [
+        "Porque except: a secas no existe en Python",
+        "Porque except: a secas es más lento",
+        "Porque except: a secas también atrapa errores que no esperabas, como un nombre mal escrito, y esconde bugs reales",
+        "No hay diferencia"
+      ],
+      "correct_index": 2,
+      "explanation": "Atrapar solo el error que esperas deja que los bugs inesperados se vean y se puedan corregir."
+    },
+    {
+      "id": "q3",
+      "question": "Si en una clase escribes self.mensajes = [] dentro de __init__, ¿qué pasa al crear dos objetos distintos?",
+      "options": [
+        "Ambos comparten la misma lista de mensajes",
+        "Cada objeto tiene su propia lista, independiente de la del otro",
+        "Solo el primer objeto tiene lista",
+        "Python lanza un error porque la lista está vacía"
+      ],
+      "correct_index": 1,
+      "explanation": "__init__ se ejecuta una vez por cada objeto creado, así que cada uno recibe una lista nueva en self.mensajes."
+    }
+  ]
+}
