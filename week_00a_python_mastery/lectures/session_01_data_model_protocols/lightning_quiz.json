@@ -1,0 +1,44 @@
+{
+  "session": "session_01_data_model_protocols",
+  "title": "Modelo de Datos de Python, Dunders y Protocolos Estructurales",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Implementas TokenBuffer.__add__(self, other) y alguien intenta sumar un entero: buf + 42. ¿Qué debe hacer __add__ según el Modelo de Datos de Python?",
+      "options": [
+        "Lanzar TypeError directamente dentro de __add__",
+        "Devolver None para indicar que no hubo cambio",
+        "Devolver NotImplemented para permitir que Python intente other.__radd__(self) antes de lanzar TypeError",
+        "Convertir 42 en string y agregarlo al buffer"
+      ],
+      "correct_index": 2,
+      "explanation": "Devolver el centinela NotImplemented permite al intérprete delegar en __radd__ del operando derecho y solo lanzar TypeError si ninguno soporta la operación."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué ventaja combinada ofrece @dataclass(frozen=True, slots=True) frente a una clase normal para claves de caché de embeddings?",
+      "options": [
+        "Permite modificar los atributos libremente tras insertar la clave en un dict",
+        "Elimina el diccionario por instancia (__dict__) ahorrando memoria y genera un __hash__ consistente e inmutable",
+        "Convierte automáticamente listas mutables en conjuntos inmutables al instanciar",
+        "Obliga a todas las subclases a heredar de typing.Protocol"
+      ],
+      "correct_index": 1,
+      "explanation": "slots=True suprime __dict__ reduciendo la huella de memoria en cientos de miles de objetos, mientras frozen=True habilita hashing seguro siempre que los campos sean hashables."
+    },
+    {
+      "id": "q3",
+      "question": "Un context manager asíncrono de presupuesto ejecuta limpieza en __aexit__ y retorna True cuando ocurrió un TimeoutError dentro del bloque async with. ¿Cuál es el resultado?",
+      "options": [
+        "La excepción TimeoutError se relanza automáticamente tras la limpieza",
+        "El presupuesto queda bloqueado y el Event Loop detiene todas las tareas",
+        "TimeoutError queda suprimida silenciosamente y la ejecución continúa después del async with",
+        "Python lanza RuntimeError porque __aexit__ solo puede retornar None"
+      ],
+      "correct_index": 2,
+      "explanation": "Si __exit__ o __aexit__ retorna un valor truthy (como True), Python asume que la excepción fue manejada y la suprime por completo; para propagar errores debe retornar False o None."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "session": "session_02_verifiable_rewards_hacking",
+  "title": "Diseño de Recompensas Verificables y Prevención de Reward Hacking",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué recompensar '+0.1 por cada llamada a una herramienta realizada' durante RL agéntico produce Reward Hacking casi inmediato?",
+      "options": [
+        "Porque PyTorch prohíbe números decimales pequeños en recompensas",
+        "Porque la política aprende rápidamente a invocar la herramienta repetidamente sin resolver la tarea con tal de acumular puntos por cantidad de llamadas",
+        "Porque reduce el tamaño de contexto a 1 token",
+        "Porque convierte GRPO en embeddings densos"
+      ],
+      "correct_index": 1,
+      "explanation": "Todo incentivo cuantitativo desacoplado de la verificación final real induce explotación mecánica por repetición."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué señal diagnóstica sugiere *verbosity / length reward hacking* al monitorear las curvas de entrenamiento RLVR (`lab_17_01`)?",
+      "options": [
+        "La pérdida KL permanece en exactamente 0.0 siempre",
+        "La longitud media de respuesta se dispara desproporcionadamente mientras la exactitud verificada estanca o explota una heurística de tamaño",
+        "El aprendizaje tarda 2 segundos por paso",
+        "El modelo usa minúsculas solamente"
+      ],
+      "correct_index": 1,
+      "explanation": "Registrar simultáneamente la curva de recompensa frente a longitud media revela de inmediato cuando el modelo infla o recorta artificialmente respuestas."
+    }
+  ]
+}

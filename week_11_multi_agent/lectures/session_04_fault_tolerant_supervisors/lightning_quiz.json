@@ -1,0 +1,31 @@
+{
+  "session": "session_04_fault_tolerant_supervisors",
+  "title": "Supervisores Tolerantes a Fallos y Scratchpad Compartido",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué el GIL de Python NO impide un 'lost update' en un scratchpad compartido usado por subagentes concurrentes (`ps_093`)?",
+      "options": [
+        "Porque Python 3.12 eliminó por completo los diccionarios",
+        "Porque aunque una operación simple de bytecode sea atómica, la secuencia leer -> modificar lista/dict -> escribir puede intercalarse con otro hilo o await entre pasos",
+        "Porque los threads comparten variables locales de pila",
+        "Porque JSON siempre ordena las claves en reversa"
+      ],
+      "correct_index": 1,
+      "explanation": "La atomicidad del bytecode no da atomicidad transaccional; se requieren locks explícitos o control optimista de versiones (CAS)."
+    },
+    {
+      "id": "q2",
+      "question": "Si un worker subagente lanza TimeoutError o RuntimeError dentro de un supervisor resiliente (`ps_092`), ¿qué comportamiento espera producción?",
+      "options": [
+        "Propagar la excepción de inmediato abortando y descartando el trabajo de todos los demás workers sanos",
+        "Silenciar el error fingiendo que el worker respondió bien",
+        "Aislar el fallo del worker, conservar los resultados válidos de los workers sanos y reportar el fallo/estado degradado de forma explícita",
+        "Reiniciar el sistema operativo completo"
+      ],
+      "correct_index": 2,
+      "explanation": "El aislamiento de fallos limita el radio de explosión al worker fallido y preserva trabajo ya pagado y exitoso."
+    }
+  ]
+}

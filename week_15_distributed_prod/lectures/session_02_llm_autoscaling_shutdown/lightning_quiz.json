@@ -1,0 +1,31 @@
+{
+  "session": "session_02_llm_autoscaling_shutdown",
+  "title": "Autoscaling por Concurrencia/Cola y Graceful Shutdown",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué falla gravemente un autoscaler basado en uso de CPU para workers de agentes que llaman APIs LLM por red (`ps_097`)?",
+      "options": [
+        "Porque las APIs HTTP solo usan núcleos impares de CPU",
+        "Porque esperar respuestas de red (`await`) mantiene la CPU casi en reposo (~5-10%) aun cuando la cola y los slots de concurrencia están totalmente saturados",
+        "Porque Linux reporta CPU en grados Kelvin",
+        "Porque el autoscaler duplica pods automáticamente cada minuto"
+      ],
+      "correct_index": 1,
+      "explanation": "Los agentes basados en llamadas a LLM están limitados por I/O y rate-limits/cola, por lo que escalar según `queue_depth` + `in_flight / concurrency` refleja la carga real."
+    },
+    {
+      "id": "q2",
+      "question": "Durante un Graceful Shutdown (`ps_098`) al recibir SIGTERM, ¿qué secuencia preserva cero pérdida de tareas en progreso?",
+      "options": [
+        "Matar de inmediato todos los coroutines con `sys.exit(0)`",
+        "Dejar de reclamar tareas nuevas, esperar hasta `drain_timeout` a que concluyan las in-flight (`ack`), y reencolar explícitamente (`requeue`) solo las que no alcanzaron a terminar antes del cierre",
+        "Aceptar nuevas tareas mientras se cierran sockets al azar",
+        "Borrar la cola entera al reiniciar"
+      ],
+      "correct_index": 1,
+      "explanation": "Separar rechazo de entrada nueva + drenaje acotado + requeue limpio de remanentes evita perder trabajo en despliegues."
+    }
+  ]
+}

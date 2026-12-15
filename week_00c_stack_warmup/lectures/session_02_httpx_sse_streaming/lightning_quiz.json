@@ -1,0 +1,44 @@
+{
+  "session": "session_02_httpx_sse_streaming",
+  "title": "Clientes Asíncronos HTTPX, Códigos 429/5xx y Streams SSE",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tu cliente `httpx.AsyncClient` con header `Authorization: Bearer ...` recibe sucesivamente los códigos `400`, `429` y `500` en distintos endpoints. ¿Cuál es la política de manejo correcta?",
+      "options": [
+        "Reintentar los tres códigos exactamente igual con backoff exponencial",
+        "Tratar `400` como error definitivo del cliente (no reintentar), `429` como rate limit respetando `Retry-After`/backoff, y `500` como fallo transitorio del servidor reintentable",
+        "Ignorar los códigos `429` y abrir un nuevo `httpx.AsyncClient()` en cada reintento",
+        "Llamar a `raise_for_status()` sin inspeccionar el código ni los headers"
+      ],
+      "correct_index": 1,
+      "explanation": "Un `400 Bad Request` indica un payload o parámetro inválido que no se arregla reintentando; en cambio `429` exige frenar (usando `Retry-After` si existe) y `500` es un fallo temporal del servidor."
+    },
+    {
+      "id": "q2",
+      "question": "Consumes un stream SSE con `httpx.stream()` y llegan dos fragmentos TCP: `'data: {\"delta\":\"Ho'` seguido de `'la\"}\\n\\ndata: [DONE]\\n\\n'`. ¿Cómo evitas un `JSONDecodeError`?",
+      "options": [
+        "Llamando `json.loads()` directamente sobre cada fragmento apenas llega del socket",
+        "Acumulando los fragmentos en un buffer de texto hasta detectar saltos de línea `\\n`, ignorando líneas vacías/comentarios `:` y deteniéndose en `data: [DONE]`",
+        "Reemplazando `\"[DONE]\"` por `\"{}\"` antes de abrir el stream",
+        "Desactivando `stream=True` para que SSE devuelva un único archivo binario"
+      ],
+      "correct_index": 1,
+      "explanation": "TCP fragmenta los bytes arbitrariamente y puede partir un evento SSE a la mitad de un objeto JSON. Bufferizar hasta completar líneas y filtrar `[DONE]` y comentarios `:` garantiza un parsing seguro."
+    },
+    {
+      "id": "q3",
+      "question": "Al ejecutar una petición `POST` cruda sin SDK a una API LLM obtienes HTTP `200 OK`, pero al inspeccionar el JSON ves `stop_reason: \"max_tokens\"` (o `\"length\"`). ¿Qué significa esto para tu agente?",
+      "options": [
+        "El servidor rechazó la autenticación `Bearer`",
+        "La respuesta HTTP fue exitosa pero el modelo fue cortado por alcanzar el límite de tokens de salida, por lo que `content` puede venir truncado",
+        "`usage` es exactamente cero porque no terminó el turno",
+        "Debes parsear `content` usando `httpx.MockTransport`"
+      ],
+      "correct_index": 1,
+      "explanation": "HTTP `200 OK` solo garantiza transporte exitoso; revisar `stop_reason` junto con `usage` y `content` en la respuesta cruda permite detectar respuestas cortadas antes de pasarlas a un parser JSON."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_08_session_03",
+  "topic": "Idempotencia en Efectos Secundarios y Deduplicación de Llamadas",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_105_idempotent_tool_execution",
+    "ps_107_deduplicate_repeated_tool_calls"
+  ],
+  "questions": [
+    {
+      "id": "w8s3_q1",
+      "question": "Se ejecutó `refund_charge` con `idempotency_key='idem-42'` y `{charge_id:'C1', amount:500}`. Después llegan: (1) `{amount:500, charge_id:'C1'}` con la misma key, y (2) `{charge_id:'C1', amount:900}` con la misma key. ¿Qué debe hacer el ejecutor idempotente en ps_105?",
+      "options": [
+        "Ejecutar ambos cobros porque el orden de las claves JSON cambió en (1).",
+        "Hacer replay cacheado en (1) sin volver a ejecutar el reembolso, y lanzar conflicto de idempotencia en (2) porque los argumentos no coinciden con el digest original.",
+        "Devolver el recibo de 500 en (2) silenciando que pidieron 900.",
+        "Borrar la clave tras el primer uso."
+      ],
+      "correct_index": 1,
+      "explanation": "Canonicalizar con `json.dumps(..., sort_keys=True)` hace idénticos ambos payloads de (1) para replay seguro, mientras que comparar digests atrapa la reutilización peligrosa de clave en (2)."
+    },
+    {
+      "id": "w8s3_q2",
+      "question": "Un agente llama en ps_107: 1) `read_file('a.py')`, 2) `read_file('a.py')`, 3) `write_file('a.py', nuevo)`, 4) `read_file('a.py')`. ¿Cómo debe comportarse la caché de deduplicación?",
+      "options": [
+        "En 2 sirve desde caché; en 3 invalida la caché de lecturas tras mutar estado; en 4 ejecuta lectura fresca real.",
+        "Sirve los pasos 2 y 4 desde caché porque la firma de la llamada es la misma.",
+        "Nunca cachea lecturas ni invalida mutaciones.",
+        "Cachea también `write_file` para omitir la escritura en disco."
+      ],
+      "correct_index": 0,
+      "explanation": "Las mutaciones alteran el estado observado del sistema, por lo que deben invalidar las entradas de caché afectadas para no alimentar datos obsoletos al agente."
+    }
+  ]
+}

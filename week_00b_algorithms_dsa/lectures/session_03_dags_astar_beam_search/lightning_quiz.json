@@ -1,0 +1,44 @@
+{
+  "session": "session_03_dags_astar_beam_search",
+  "title": "Planificación en DAGs, Enrutamiento A* y Beam Search",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En el algoritmo de Kahn por oleadas sobre un grafo de 5 tareas (T1->T2 y un ciclo separado T3->T4->T5->T3), T1 y T2 terminan con éxito. ¿Cómo detectas el ciclo al finalizar el bucle?",
+      "options": [
+        "No se puede detectar porque T1 tenía in_degree == 0 al inicio",
+        "Comparando la cantidad total de nodos procesados (2) contra el total de nodos del grafo (5); al ser menor (2 < 5), existe al menos un ciclo",
+        "Verificando si la última oleada tuvo más de 1 nodo",
+        "Buscando si algún nodo tuvo out_degree == 0"
+      ],
+      "correct_index": 1,
+      "explanation": "Cualquier nodo perteneciente a un ciclo o dependiente de un ciclo jamás alcanza in_degree == 0; si processed_count < len(nodes) al vaciar la cola, el grafo no es un DAG."
+    },
+    {
+      "id": "q2",
+      "question": "En A* sobre un grafo de herramientas con pesos positivos, ¿cuál condición garantiza que la primera vez que haces `heappop` del nodo Goal hayas encontrado la ruta de costo mínimo?",
+      "options": [
+        "Que la heurística h(n) sobreestime el costo real (h(n) >= 2 * h*(n)) para acelerar el heap",
+        "Que la heurística sea admisible (0 <= h(n) <= h*(n)) y no marques Goal como definitivo al hacer heappush sino al hacer heappop",
+        "Usar una cola FIFO en vez de heapq",
+        "Detener la búsqueda en el instante en que algún vecino toque Goal dentro del bucle for"
+      ],
+      "correct_index": 1,
+      "explanation": "Una heurística admisible nunca sobreestima el costo restante, y esperar al heappop de Goal asegura que no quede ninguna ruta parcial con menor f = g + h en la frontera."
+    },
+    {
+      "id": "q3",
+      "question": "Un Tree of Thoughts tiene factor de ramificación b=4 y profundidad d=6. Comparado con DFS exhaustivo (4^6 = 4,096 expansiones), ¿qué tradeoff introduce Beam Search con beam_width k=3?",
+      "options": [
+        "Garantiza siempre la solución global óptima en O(1)",
+        "Acota las expansiones a O(d * k * b) evitando explosión combinatoria, a riesgo de podar un camino que parecía peor al principio pero mejoraba al final",
+        "Explora todos los caminos posibles usando menos memoria que Backtracking",
+        "Requiere convertir el árbol en un DAG con pesos negativos"
+      ],
+      "correct_index": 1,
+      "explanation": "Beam Search sacrifica la garantía de optimalidad global a cambio de costo acotado por k en cada profundidad; combinarlo con poda temprana de restricciones (Backtracking) evita conservar ramas inválidas."
+    }
+  ]
+}

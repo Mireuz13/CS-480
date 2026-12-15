@@ -1,0 +1,44 @@
+{
+  "session": "session_03_numpy_tokenizers_sqlite",
+  "title": "Álgebra Vectorizada en NumPy, Tokenizers HF y Persistencia SQLite",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Calculas similitud coseno vectorizada entre `query` `(D,)` y `docs` `(100, D)` en NumPy sin bucles `for`. Uno de los documentos es el vector cero `[0.0, ..., 0.0]`. ¿Qué ocurre si divides directamente `(docs @ query) / (norms * q_norm)` sin guardar norma cero?",
+      "options": [
+        "NumPy devuelve automáticamente 0.0 para ese documento sin warnings",
+        "NumPy produce `NaN` en esa posición, y funciones como `np.argmax` pueden seleccionar el `NaN` como el máximo",
+        "NumPy lanza `ZeroDivisionError` y detiene el cálculo de los 100 documentos",
+        "La similitud resulta `1.0` porque ambos vectores son ortogonales"
+      ],
+      "correct_index": 1,
+      "explanation": "En aritmética de punto flotante de NumPy `0.0 / 0.0` produce `NaN` (no `ZeroDivisionError`), y `np.argmax` puede devolver el índice del `NaN`. Por eso debes proteger el denominador cuando la norma es `0` y devolver `0.0`."
+    },
+    {
+      "id": "q2",
+      "question": "Al usar `transformers.AutoTokenizer` con un tokenizador BPE sobre código Python, verificas el round-trip entre `\"def\"` y `\" def\"`. ¿Por qué cambian los IDs y qué puede alterar el texto decodificado?",
+      "options": [
+        "Los tokenizadores BPE eliminan todos los espacios en blanco antes de asignar IDs",
+        "BPE codifica el espacio inicial junto con la palabra (`\" def\"` != `\"def\"`), y flags como `add_special_tokens=True` o `clean_up_tokenization_spaces=True` agregan tokens de control o alteran espacios al decodificar",
+        "`AutoTokenizer` solo funciona si los textos tienen exactamente la misma longitud en bytes",
+        "`decode(encode(s))` siempre falla porque los tokenizadores son funciones hash unidireccionales"
+      ],
+      "correct_index": 1,
+      "explanation": "En BPE los prefijos espaciales forman parte del vocabulario de subpalabras (`\"def\"` vs `\" def\"`). Para un round-trip fiel debes controlar `add_special_tokens` y `clean_up_tokenization_spaces`."
+    },
+    {
+      "id": "q3",
+      "question": "En `sqlite3`, quieres insertar un lote de mensajes de forma atómica y leer los últimos `N=10` turnos de `session_id` en orden cronológico para enviarlos al LLM. ¿Qué patrón es seguro y correcto?",
+      "options": [
+        "Formatear `session_id` con f-strings y ejecutar `ORDER BY created_at DESC LIMIT 10` directamente",
+        "Usar `with conn:` + `executemany(..., params)` con marcadores `?`, y seleccionar los últimos `N` con `DESC, id DESC LIMIT ?` reordenados luego de forma ascendente (`ASC`)",
+        "Ejecutar `SELECT * FROM messages` completo en memoria y confiar en `conn.commit()` solo al cerrar la app",
+        "Ordenar únicamente por `content ASC` para evitar empates en `created_at`"
+      ],
+      "correct_index": 1,
+      "explanation": "Los placeholders `?` previenen SQL Injection, `with conn:` garantiza atomicidad transaccional en `executemany`, y envolver `ORDER BY created_at DESC, id DESC LIMIT ?` en un ordenamiento `ASC` entrega exactamente los últimos N turnos en secuencia cronológica real."
+    }
+  ]
+}

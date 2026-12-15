@@ -1,0 +1,51 @@
+{
+  "status": "ready",
+  "session_id": "week_09_session_04",
+  "topic": "OpenAI Agents SDK, Aristas Condicionales en LangGraph, Bugs de Memoria y Harness",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_011_openai_agents_sdk_loop",
+    "ps_029_langgraph_conditional_edge",
+    "ps_030_fix_stateless_langgraph_bug",
+    "mp06_agent_from_scratch",
+    "mp07_agent_harness"
+  ],
+  "questions": [
+    {
+      "id": "w9s4_q1",
+      "question": "Un bot en LangGraph (ps_030) olvida en el Turno 2 el nombre que el usuario dijo en el Turno 1 aunque compartan `thread_id='sess-99'`. ¿Cuáles son las dos causas más comunes?",
+      "options": [
+        "No compilar con un `checkpointer` compartido (o regenerar `thread_id` nuevo por llamada) y/o definir `messages` sin reducer acumulativo (sobrescribiendo toda la lista con el turno nuevo).",
+        "Tener demasiados tipos enumerados en `Literal`.",
+        "Usar `from __future__ import annotations` en Python 3.12.",
+        "Colocar un límite `max_revisions=2` en la arista condicional."
+      ],
+      "correct_index": 0,
+      "explanation": "Sin persistencia por `thread_id` y un reducer acumulativo (`add_messages` / append), cada invocación arranca desde cero o pisa el historial acumulado."
+    },
+    {
+      "id": "w9s4_q2",
+      "question": "¿Cuál es la regla obligatoria al diseñar un ciclo `draft -> critique -> draft` mediante arista condicional en ps_029?",
+      "options": [
+        "Verificar un contador explícito `revisions >= max_revisions` para forzar salida hacia `END` incluso si el crítico no aprueba el borrador.",
+        "Permitir que el ciclo corra indefinidamente hasta que el LLM devuelva `score == 1.00`.",
+        "Reiniciar `revisions = 0` dentro del nodo `critique`.",
+        "Ignorar el campo de salida del crítico."
+      ],
+      "correct_index": 0,
+      "explanation": "Toda transición cíclica en un grafo agéntico necesita una cota dura de iteraciones en su estado para impedir bucles infinitos."
+    },
+    {
+      "id": "w9s4_q3",
+      "question": "¿Qué protege a un sistema agéntico frente a un ping-pong infinito de handoffs entre `BillingAgent` y `TechAgent` en un SDK tipo OpenAI Agents (ps_011)?",
+      "options": [
+        "Contar todos los turnos y handoffs contra un presupuesto compartido `max_turns` y validar guardrails de entrada antes de ejecutar herramientas.",
+        "Omitir el historial al cambiar de agente.",
+        "Crear un agente nuevo en cada segundo.",
+        "Aumentar la temperatura del modelo a 2.0."
+      ],
+      "correct_index": 0,
+      "explanation": "Compartir un contador único `max_turns` across handoffs impide que dos agentes se pasen la estafeta en bucle infinito."
+    }
+  ]
+}

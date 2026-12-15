@@ -1,0 +1,35 @@
+{
+  "status": "ready",
+  "session_id": "week_08_session_02",
+  "topic": "Ejecución Paralela de Herramientas con Timeouts Aislados",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_048_parallel_tools_with_timeouts"
+  ],
+  "questions": [
+    {
+      "id": "w8s2_q1",
+      "question": "Con `timeout_s=0.10`, el lote [c0 (0.05s OK), c1 (1.00s colgada), c2 (0.01s OK)] se ejecuta en paralelo. ¿Qué debe devolver `run_parallel_tools`?",
+      "options": [
+        "Lanzar TimeoutError global abortando c0 y c2.",
+        "Devolver solo [c2, c0] omitiendo c1 por completo.",
+        "Devolver los 3 resultados en orden original [c0(ok), c1(timeout), c2(ok)] sin perder c0 ni c2.",
+        "Reintentar c1 infinitamente bloqueando todo el sistema."
+      ],
+      "correct_index": 2,
+      "explanation": "Cada tool call requiere una respuesta correspondiente con su call_id (incluso si hizo timeout o falló) para cumplir el protocolo del LLM sin tirar el trabajo válido de sus hermanas."
+    },
+    {
+      "id": "w8s2_q2",
+      "question": "¿Por qué conviene usar un `asyncio.Semaphore(max_concurrency)` en la ejecución paralela de herramientas del agente?",
+      "options": [
+        "Para forzar que siempre se ejecuten secuencialmente una tras otra.",
+        "Para acotar peticiones simultáneas cuando el modelo dispara lotes grandes, evitando saturar pools de BD o disparar errores 429.",
+        "Porque `asyncio.gather` falla con más de 2 corutinas sin semáforo.",
+        "Para ignorar todos los timeouts."
+      ],
+      "correct_index": 1,
+      "explanation": "El semáforo equilibra concurrencia y protección de recursos downstream frente a ráfagas repentinas de tool calls."
+    }
+  ]
+}

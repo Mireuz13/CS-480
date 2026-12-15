@@ -1,0 +1,31 @@
+{
+  "session": "session_02_ralph_loops_plan_files",
+  "title": "Ralph Loops y Plan Files",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué un Ralph Loop descarta la ventana conversacional entre iteraciones en lugar de acumular todo el historial en un solo hilo?",
+      "options": [
+        "Porque la API HTTP de Python no soporta mensajes mayores a 10 elementos",
+        "Para evitar context rot y degradación de atención, manteniendo el estado verdadero de progreso en archivos en disco (PLAN.md y código)",
+        "Porque así el modelo olvida los errores y los ignora sin verificarlos",
+        "Para impedir el uso de tests automáticos entre pasos"
+      ],
+      "correct_index": 1,
+      "explanation": "Externalizar el estado a disco mantiene cada turno del LLM corto, limpio y enfocado en una sola tarea verificable."
+    },
+    {
+      "id": "q2",
+      "question": "¿Quién debe tener la autoridad final para marcar `- [ ]` como `- [x]` en un driver confiable (`ps_114`)?",
+      "options": [
+        "El texto libre del modelo apenas responde que ya terminó",
+        "Un parser JSON estricto aunque no existan archivos en disco",
+        "El harness determinista únicamente después de que la verificación/tests de la tarea pasen",
+        "Un segundo LLM con temperatura 1.0 sin acceso al sistema de archivos"
+      ],
+      "correct_index": 2,
+      "explanation": "Solo la verificación objetiva (tests, lint o criterio determinista) garantiza que la casilla marcada refleje código funcional real."
+    }
+  ]
+}

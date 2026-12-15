@@ -1,0 +1,44 @@
+{
+  "session": "session_04_streaming_incremental_json",
+  "title": "Ensamblaje de Streams SSE y Parsing Incremental de JSON",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Durante un stream SSE llegan 3 deltas de tool_calls: (index=0, name='buscar', args='{\"q\":'), luego (index=1, name='calc', args='{\"x\":'), y luego (index=0, name=None, args='\"rag\"}'). ¿Cómo debe ensamblarlos el acumulador?",
+      "options": [
+        "Concatenando siempre en tool_calls[-1] y actualizando name=None",
+        "Indexando en un diccionario por tc['index'], concatenando arguments en cada cubeta y conservando id/name previos si el delta posterior trae None",
+        "Descartando el tool_call de index=1 porque llegó antes de cerrar index=0",
+        "Ejecutando json.loads(args) sobre cada delta individual antes de acumular"
+      ],
+      "correct_index": 1,
+      "explanation": "Los modelos pueden emitir argumentos de múltiples tool_calls intercalados y omitir id/name después del primer delta; agrupar por index y no sobrescribir campos existentes con None evita mezclar llamadas."
+    },
+    {
+      "id": "q2",
+      "question": "Recibes un flujo binario SSE partido justo a mitad de '🚀' (4 bytes UTF-8) y debes parsear progresivamente el JSON parcial `'{\"items\": [\"a\", \"b\\'` para la UI. ¿Qué combinación es correcta?",
+      "options": [
+        "Llamar chunk.decode('utf-8') por paquete y pegar '\"}' al final sin revisar escapes",
+        "Usar codecs.getincrementaldecoder('utf-8')() para los bytes, recortar el '\\' colgante, cerrar '\"' y vaciar la pila abierta de contenedores (']' luego '}')",
+        "Ignorar los bytes incompletos con errors='ignore' y esperar al evento [DONE] para parsear por primera vez",
+        "Contar '{' menos '}' y añadir ese mismo número de '}' ignorando strings abiertos"
+      ],
+      "correct_index": 1,
+      "explanation": "IncrementalDecoder preserva secuencias UTF-8 partidas entre paquetes TCP, y la máquina de estados léxica evita que un '\\' final escape la comilla de cierre antes de cerrar corchetes y llaves en orden LIFO."
+    },
+    {
+      "id": "q3",
+      "question": "En MP1: ModelClient, ¿por qué debes revisar `if chunk.get('choices'):` y `finish_reason` al ensamblar el stream?",
+      "options": [
+        "Porque el último evento suele traer choices=[] junto con usage para reportar el costo real, y finish_reason='length' indica truncamiento que requiere continuación",
+        "Porque choices=[] significa que debes reintentar toda la llamada desde cero con 429",
+        "Porque finish_reason='length' garantiza que el JSON está completo y validado por Pydantic",
+        "Porque usage solo existe cuando el stream se cancela por error 400"
+      ],
+      "correct_index": 0,
+      "explanation": "Con stream_options de uso habilitadas, el chunk final trae usage y choices=[]; indexar choices[0] sin validar lanza IndexError, y vigilar finish_reason='length' permite a MP1 continuar respuestas cortadas y facturar con precisión."
+    }
+  ]
+}

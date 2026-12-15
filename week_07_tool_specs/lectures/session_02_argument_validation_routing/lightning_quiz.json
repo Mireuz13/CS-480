@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_07_session_02",
+  "topic": "Rechazo de Argumentos Alucinados y Enrutamiento Preciso de Consultas",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_022_refuse_hallucinated_tool_args",
+    "ps_025_route_question_to_tool"
+  ],
+  "questions": [
+    {
+      "id": "w7s2_q1",
+      "question": "Ante `args = {'invoice_id': 'INV-9', 'amount_cents': True, 'reazon': 'service_outage'}` sobre un contrato estricto (`amount_cents: int`, `reason: Literal[...]= 'duplicate'`, `additionalProperties=False`), ¿qué debe ocurrir en ps_022?",
+      "options": [
+        "Aceptarlo porque `isinstance(True, int)` es True e ignorar `'reazon'`.",
+        "Rechazar la llamada antes de ejecutar el handler señalando el tipo inválido de `amount_cents` (bool != int) y el argumento no declarado `'reazon'`.",
+        "Auto-corregir el typo `'reazon'` -> `'reason'` en silencio.",
+        "Ejecutar igual con `amount_cents = 0`."
+      ],
+      "correct_index": 1,
+      "explanation": "Ignorar claves extra ocultaría errores graves cuando un campo con default toma otro valor, y aceptar `bool` como `int` corrompería cantidades o límites numéricos."
+    },
+    {
+      "id": "w7s2_q2",
+      "question": "En un router calibrado de consultas (ps_025), llega una pregunta puramente conceptual ('¿Qué significa el código HTTP 429?') que no alcanza el umbral mínimo de similitud/confianza con ninguna tool. ¿Qué debe devolver el router?",
+      "options": [
+        "Forzar la tool con mayor puntaje aunque su confianza sea 0.15.",
+        "Devolver `None` / ruta directa sin herramienta (`no_tool`) para responder directamente sin llamadas falsas a APIs.",
+        "Invocar todas las herramientas en paralelo y combinar los resultados.",
+        "Lanzar una excepción fatal terminando la sesión."
+      ],
+      "correct_index": 1,
+      "explanation": "Un buen router debe saber cuándo NO invocar herramientas: forzar una tool ante baja confianza genera latencia inútil y errores de contexto."
+    }
+  ]
+}

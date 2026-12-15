@@ -1,0 +1,44 @@
+{
+  "session": "session_02_tries_inverted_index_graphs",
+  "title": "Índices Invertidos, BFS/DFS y Detección de Ciclos en Agentes",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Durante un DFS de 3 colores en el grafo dirigido de un agente (A->B, A->C, B->D, C->D), tras explorar por completo la rama A->B->D el algoritmo explora A->C y evalúa la arista C->D. ¿En qué estado está D y qué significa?",
+      "options": [
+        "D está GRAY, lo que indica un ciclo infinito entre C y D",
+        "D está BLACK, lo que indica una ruta convergente ya terminada (diamante DAG) y NO un ciclo",
+        "D está WHITE porque cada rama crea un grafo independiente",
+        "El algoritmo borra D de visited para volver a procesarlo"
+      ],
+      "correct_index": 1,
+      "explanation": "Solo una arista hacia un nodo GRAY (presente en la pila de recursión activa) representa un ciclo en un grafo dirigido; un nodo BLACK pertenece a una rama ya cerrada."
+    },
+    {
+      "id": "q2",
+      "question": "Implementas BFS con collections.deque para hallar la secuencia mínima de herramientas hasta la meta. ¿Cuándo debes agregar un vecino al conjunto `visited`?",
+      "options": [
+        "Justo después de hacer q.popleft() al sacarlo de la cola",
+        "Al descubrirlo y antes de hacer q.append(vecino), evitando encolar duplicados",
+        "Solo cuando el vecino sea el nodo objetivo",
+        "No hace falta usar visited en grafos no ponderados"
+      ],
+      "correct_index": 1,
+      "explanation": "Marcar visited al momento de encolar garantiza que cada nodo entre a la cola como máximo una vez, evitando explosión exponencial de entradas repetidas en grafos densos."
+    },
+    {
+      "id": "q3",
+      "question": "En un Trie insertas 'retrieval' y luego buscas `search('retriev')` (sin ser palabra insertada). Además intersecas dos posting lists ordenadas A y B de tamaños |A| y |B|. ¿Qué resultados obtienes?",
+      "options": [
+        "search devuelve True porque todos los caracteres existen; la intersección cuesta O(|A| * |B|)",
+        "search devuelve False porque node.is_end es False; la intersección con dos punteros cuesta O(|A| + |B|) sin memoria extra de sets",
+        "search lanza KeyError; la intersección requiere ordenar primero con O(N log N)",
+        "search devuelve True si starts_with('retriev') es True"
+      ],
+      "correct_index": 1,
+      "explanation": "En un Trie, search verifica que el último nodo tenga is_end=True (a diferencia de starts_with). Y dos listas ordenadas se intersecan en tiempo lineal O(|A|+|B|) con O(1) espacio adicional."
+    }
+  ]
+}

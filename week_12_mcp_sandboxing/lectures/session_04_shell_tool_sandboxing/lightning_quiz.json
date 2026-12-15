@@ -1,0 +1,31 @@
+{
+  "session": "session_04_shell_tool_sandboxing",
+  "title": "Sandboxing de Ejecución Shell y Listas Blancas de Comandos",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué una lista blanca (allowlist) de comandos con `shell=False` supera ampliamente a una lista negra (blocklist) con `shell=True`?",
+      "options": [
+        "Porque `shell=False` es siempre un bug sintáctico en Linux",
+        "Porque las listas negras se evaden fácilmente con metacaracteres, alias, rutas absolutas o comillas, mientras la allowlist + `shell=False` acota exactamente qué ejecutables y argumentos pueden correr sin interpretación de shell",
+        "Porque las listas negras prohíben usar UTF-8",
+        "Porque `shlex.split` ejecuta los binarios directamente en Python sin sistema operativo"
+      ],
+      "correct_index": 1,
+      "explanation": "La política de menor privilegio define exactamente lo permitido; todo lo demás queda denegado por defecto."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué riesgo soluciona específicamente validar `(workspace_root / arg).resolve().is_relative_to(workspace_root.resolve())` frente a revisar simplemente `'..' not in arg`?",
+      "options": [
+        "Acelera el parseo de JSON-RPC",
+        "Detecta symlinks dentro del workspace cuyo destino real apunta fuera de la raíz confinada (como `/etc/passwd`) y normaliza segmentos relativos complejos",
+        "Permite ejecutar scripts en `shell=True` de forma segura",
+        "Elimina la necesidad de timeouts en `subprocess.run`"
+      ],
+      "correct_index": 1,
+      "explanation": "`Path.resolve()` resuelve enlaces simbólicos y normaliza la ruta real en disco antes de comprobar confinamiento."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "session": "session_01_work_queues_healthchecks",
+  "title": "Colas de Trabajo para Agentes y Health Checks con Warm-Up",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Durante los primeros 20 segundos mientras un worker descarga/carga un modelo (startup grace period = 30s), ¿qué valores correctos deben devolver `readiness` y `liveness` (`ps_096`)?",
+      "options": [
+        "readiness=True, liveness=False",
+        "readiness=False (no enviar tráfico aún), liveness=True (no matar el proceso durante warm-up)",
+        "readiness=False, liveness=False",
+        "readiness=True, liveness=True"
+      ],
+      "correct_index": 1,
+      "explanation": "Readiness protege al tráfico marcando no-listo mientras carga, y Liveness respeta el período de arranque para evitar un bucle CrashLoopBackOff."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué una cola distribuida de agentes (`ps_095`) usa `visibility_timeout` (lease temporal) y `ack()` en lugar de borrar la tarea apenas la lee un worker?",
+      "options": [
+        "Para duplicar intencionalmente cada email enviado",
+        "Para poder recuperar y reasignar automáticamente la tarea si el worker muere o sufre OOM antes de terminarla",
+        "Porque Python prohíbe `deque.popleft()` en funciones async",
+        "Para aumentar la utilización de CPU al 100%"
+      ],
+      "correct_index": 1,
+      "explanation": "Solo tras confirmar `ack()` desaparece la tarea; si el worker falla antes de terminar, el vencimiento del lease permite reencolarla (o enviarla a DLQ tras max_attempts)."
+    }
+  ]
+}

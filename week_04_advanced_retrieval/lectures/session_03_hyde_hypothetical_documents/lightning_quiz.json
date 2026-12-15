@@ -1,0 +1,44 @@
+{
+  "session": "session_03_hyde_hypothetical_documents",
+  "title": "HyDE: Buscar con la Respuesta Hipotética en el Espacio Denso",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Qué problema geométrico fundamental del espacio de embeddings resuelve HyDE?",
+      "options": [
+        "Elimina la necesidad de tener un índice de documentos reales en disco",
+        "Reduce la brecha entre preguntas cortas interrogativas y respuestas técnicas declarativas al buscar con el embedding de una respuesta hipotética en estilo documento",
+        "Convierte modelos Cross-Encoder en índices invertidos BM25",
+        "Garantiza que todo documento devuelto sea 100% verdadero sin verificarlo en el corpus"
+      ],
+      "correct_index": 1,
+      "explanation": "Las queries de usuario suelen ser cortas y carecer del vocabulario técnico de la solución; el pasaje hipotético alinea estilo y términos hacia la región del espacio donde viven las respuestas reales."
+    },
+    {
+      "id": "q2",
+      "question": "Un usuario consulta por un código propietario interno: `\"¿Cómo resolver ERR_VENTUS_804?\"`. ¿Cuál es el riesgo real de aplicar HyDE puro (sin promediar con la query original ni señal léxica)?",
+      "options": [
+        "El modelo de embeddings duplica la dimensionalidad del vector a 1536",
+        "El LLM puede alucinar una explicación plausible para un código inventado o distinto, desviando el embedding de búsqueda hacia documentos irrelevantes",
+        "HyDE borra automáticamente los metadatos de fecha del índice",
+        "La similitud coseno siempre devuelve NaN cuando hay guiones bajos"
+      ],
+      "correct_index": 1,
+      "explanation": "Ante entidades raras o internas fuera del preentrenamiento del LLM, la respuesta hipotética suele contener alucinaciones que arrastran el vector hacia otros temas; anclar promediando con `emb(query)` y combinar señales léxicas mitiga este drift."
+    },
+    {
+      "id": "q3",
+      "question": "Después de calcular el promedio ponderado `v = alpha * emb(q) + (1 - alpha) * mean(emb(hypothetical_docs))` y recuperar los chunks reales del índice, ¿qué dos reglas son obligatorias?",
+      "options": [
+        "No normalizar `v` y devolver el documento hipotético en posición #1 como cita oficial",
+        "Re-normalizar L2 el vector combinado `v / ||v||_2` antes de buscar, y descartar los textos hipotéticos para devolver únicamente documentos reales del corpus",
+        "Reemplazar el índice del corpus por los documentos hipotéticos generados",
+        "Sumar 60 al producto punto de cada documento para simular RRF"
+      ],
+      "correct_index": 1,
+      "explanation": "El promedio de vectores unitarios no tiene norma 1, por lo que requiere re-normalización L2 para preservar la métrica coseno; además, los textos hipotéticos son efímeros y jamás deben citarse como evidencia real."
+    }
+  ]
+}

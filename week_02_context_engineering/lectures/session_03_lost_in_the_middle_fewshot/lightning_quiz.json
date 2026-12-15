@@ -1,0 +1,44 @@
+{
+  "session": "session_03_lost_in_the_middle_fewshot",
+  "title": "Lost in the Middle (Paper 01) y Selección Dinámica de Few-Shot",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Según el Paper 01 (Liu et al., 2023) en Multi-Document QA con 20 documentos (~4K tokens), ¿qué ocurre con `GPT-3.5-Turbo` y su versión extendida `GPT-3.5-Turbo (16K)` cuando el documento con la respuesta se mueve de Index 0 a Index 9 y luego a Index 19?",
+      "options": [
+        "La versión de 16K mantiene ~76% plano en todas las posiciones porque tiene mayor ventana",
+        "Ambos muestran la misma curva en U: GPT-3.5-Turbo cae de 75.8% (Index 0) a 53.8% (Index 9, peor que su 56.1% closed-book) y sube a 63.2% (Index 19), casi idéntico al modelo 16K (75.7% -> 54.1% -> 63.1%)",
+        "La exactitud aumenta linealmente del Index 0 al Index 19 alcanzando 95% al final",
+        "Solo los modelos encoder-decoder dentro de su longitud de entrenamiento muestran curva en U"
+      ],
+      "correct_index": 1,
+      "explanation": "El estudio demuestra que ampliar la ventana (16K o 100K) no elimina el sesgo posicional de primacy y recency; en el centro de 20 documentos, GPT-3.5-Turbo rinde incluso por debajo de responder sin documentos (56.1%)."
+    },
+    {
+      "id": "q2",
+      "question": "Tras hacer reranking, tienes 6 documentos ordenados por relevancia descendente `[d1, d2, d3, d4, d5, d6]` y aplicas el algoritmo anti-'Lost in the Middle' de `ps_070` (sin truncar `k`). ¿Qué orden debes enviar al prompt?",
+      "options": [
+        "[d6, d5, d4, d3, d2, d1]",
+        "[d1, d3, d5, d6, d4, d2]",
+        "[d3, d4, d1, d2, d5, d6]",
+        "[d2, d4, d6, d1, d3, d5]"
+      ],
+      "correct_index": 1,
+      "explanation": "Al alternar los más relevantes hacia los extremos (`[1, 3, ..., 4, 2]`), el documento #1 aprovecha el primacy bias (inicio), el #2 aprovecha el recency bias (final) y los menos relevantes quedan en el centro."
+    },
+    {
+      "id": "q3",
+      "question": "En `ps_068` seleccionas ejemplos few-shot con `token_budget=250`, `max_examples=3` y tienes candidatos ordenados por similitud: `E1(sim=0.92, 120t)`, `E2(sim=0.88, 200t)`, `E3(sim=0.84, 100t)`. ¿Cuál es la selección óptima sin diluir el contexto?",
+      "options": [
+        "Tomar solo E1 y detenerse con `break` al ver que E2 no cabe",
+        "Tomar E1 (120t), omitir E2 por exceder el remanente e incluir E3 (total 220t <= 250t), manteniendo relevancia y respetando el presupuesto",
+        "Incluir E1, E2 y E3 porque un modelo de 100K puede tolerar el exceso de tokens",
+        "Ordenar alfabéticamente por texto e incluir los primeros 3 aunque excedan el presupuesto"
+      ],
+      "correct_index": 1,
+      "explanation": "Evaluar en orden de similitud saltando candidatos que exceden el presupuesto restante maximiza la densidad de ejemplos útiles bajo `token_budget`, evitando inflar el contexto y empujar evidencia hacia el centro."
+    }
+  ]
+}

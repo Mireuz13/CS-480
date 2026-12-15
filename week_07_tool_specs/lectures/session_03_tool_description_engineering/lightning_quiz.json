@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_07_session_03",
+  "topic": "Ingeniería de Descripciones y Filtrado Dinámico del Toolset",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_102_debug_tool_descriptions_routing",
+    "ps_103_dynamic_toolset_filtering"
+  ],
+  "questions": [
+    {
+      "id": "w7s3_q1",
+      "question": "Con usuario rol='readonly', presupuesto=400 tokens, `delete_record` (admin, 180t, score=0.96), `get_profile` (readonly, 150t, score=0.91), `list_audit` (readonly, 200t, score=0.65) y `search_docs` (readonly, pinned, 160t, score=0.20), ¿qué tools selecciona ps_103?",
+      "options": [
+        "[delete_record, get_profile] por tener los scores más altos.",
+        "[search_docs (pinned, 160t), get_profile (150t)] = 310 tokens: bloquea admin tools primero, incluye pinned y respeta <= 400t.",
+        "[get_profile, list_audit, search_docs] excediendo los 400 tokens.",
+        "Ninguna herramienta debido a falta de permisos."
+      ],
+      "correct_index": 1,
+      "explanation": "La autorización RBAC debe aplicarse ANTES del ranking por relevancia para nunca filtrar schemas privilegiados al contexto; luego entran las pinned y los mejores scores dentro del presupuesto."
+    },
+    {
+      "id": "w7s3_q2",
+      "question": "Al depurar fallos de enrutamiento en ps_102 entre herramientas parecidas (ej. `refund_payment` vs `cancel_subscription`), ¿qué patrón de descripción reduce drásticamente las colisiones?",
+      "options": [
+        "Hacer todas las descripciones idénticas excepto el nombre de la función.",
+        "Dejar las descripciones vacías para ahorrar tokens.",
+        "Especificar uso positivo concreto, parámetros discriminadores Y límites negativos explícitos ('DO NOT use when...').",
+        "Duplicar los mismos sinónimos de negocio en todas las herramientas."
+      ],
+      "correct_index": 2,
+      "explanation": "Delimitar fronteras negativas claras evita que peticiones ambiguas ('cancela mi cobro') oscilen al azar entre herramientas hermanas."
+    }
+  ]
+}

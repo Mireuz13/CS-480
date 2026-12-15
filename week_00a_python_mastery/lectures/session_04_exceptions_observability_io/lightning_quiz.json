@@ -1,0 +1,44 @@
+{
+  "session": "session_04_exceptions_observability_io",
+  "title": "Jerarquía de Excepciones, ContextVars y Pathlib Seguro",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tu herramienta confinada en `base = Path('/app/workspace')` ejecuta `target = base / user_input`. Si un atacante inyecta `user_input = '/etc/passwd'`, ¿qué hace Python antes de llamar a `.resolve()`?",
+      "options": [
+        "Concatena ambos strings formando `/app/workspace/etc/passwd`",
+        "Descarta `base` por completo y evalúa `target` como `Path('/etc/passwd')`",
+        "Lanza `ValueError` automáticamente al usar el operador `/` con una ruta absoluta",
+        "Normaliza `/etc/passwd` a una ruta relativa dentro de `/app/workspace`"
+      ],
+      "correct_index": 1,
+      "explanation": "En pathlib, el operador `/` reemplaza el prefijo izquierdo cuando el operando derecho es una ruta absoluta; por eso validar con `'..' not in user_input` es insuficiente y debe comprobarse `target.resolve().is_relative_to(base.resolve())`."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué `contextvars.ContextVar` funciona para propagar `trace_id` en un servidor `asyncio` mientras `threading.local()` falla?",
+      "options": [
+        "Porque `ContextVar` envía automáticamente el `trace_id` a la base de datos",
+        "Porque todas las corrutinas del Event Loop comparten el mismo hilo OS (y el mismo `threading.local()`), mientras `asyncio` copia el contexto lógico por cada Task",
+        "Porque `ContextVar` crea un nuevo hilo del sistema operativo por cada llamada `await`",
+        "Porque `threading.local()` solo acepta valores numéricos"
+      ],
+      "correct_index": 1,
+      "explanation": "Las corrutinas de asyncio alternan su ejecución sobre un único hilo; threading.local() se sobrescribiría entre tareas concurrentes, mientras ContextVar mantiene aislamiento lógico por tarea y requiere restaurarse con reset(token)."
+    },
+    {
+      "id": "q3",
+      "question": "Al implementar una escritura atómica para `target = Path('/data/checkpoints/state.json')`, ¿en qué directorio DEBE crearse el archivo temporal antes de llamar a `os.replace(tmp_path, target)`?",
+      "options": [
+        "Siempre en `/tmp` para no ensuciar la carpeta de trabajo",
+        "En el directorio padre de `target` (`target.parent`) para garantizar que ambos estén en el mismo sistema de archivos",
+        "En la carpeta actual (`Path.cwd()`) sin importar dónde esté `target`",
+        "No hace falta archivo temporal porque `target.write_text()` ya es atómico en Linux"
+      ],
+      "correct_index": 1,
+      "explanation": "os.replace solo es atómico y evita OSError (EXDEV: invalid cross-device link) cuando origen y destino están en el mismo filesystem; crear el temporal en target.parent lo garantiza."
+    }
+  ]
+}

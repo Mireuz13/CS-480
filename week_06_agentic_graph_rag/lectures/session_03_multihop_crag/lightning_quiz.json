@@ -1,0 +1,49 @@
+{
+  "status": "ready",
+  "session_id": "week_06_session_03",
+  "topic": "Multi-Hop QA, Navegación de Repositorios a Escala y Corrective RAG (CRAG)",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_077_multi_hop_two_doc_qa",
+    "ps_081_repo_scale_qa",
+    "ps_123_corrective_rag_crag"
+  ],
+  "questions": [
+    {
+      "id": "w6s3_q1",
+      "question": "Con umbrales CRAG upper=0.70 y lower=0.30, los documentos locales obtienen [0.25, 0.18, 0.12]. ¿Cuál debe ser la acción exacta del controlador CRAG en ps_123?",
+      "options": [
+        "Clasificar como AMBIGUOUS y combinar d1 con resultados externos.",
+        "Clasificar como CORRECT porque 0.25 fue el máximo relativo.",
+        "Clasificar como INCORRECT, descartar los 3 documentos locales, reescribir la query y consultar la fuente externa.",
+        "Devolver el texto completo del documento de mayor longitud sin filtrar tiras."
+      ],
+      "correct_index": 2,
+      "explanation": "Cuando ningún documento alcanza lower_threshold (0.30), CRAG dicta INCORRECT: purga por completo la recuperación local defectuosa para evitar contaminar al generador y activa búsqueda externa con query reescrita."
+    },
+    {
+      "id": "w6s3_q2",
+      "question": "En ps_077 (Multi-Hop Two-Doc QA), Doc A contiene la entidad puente ('Lucía Vega') y Doc B contiene la respuesta buscada vinculada a 'Lucía Vega'. ¿Por qué falla el RAG de un solo paso?",
+      "options": [
+        "Porque la consulta inicial no comparte las palabras o el vector directo de Doc B hasta descubrir la entidad puente en Doc A.",
+        "Porque ningún índice vectorial soporta más de 1 documento por respuesta.",
+        "Porque RRF borra automáticamente los nombres propios.",
+        "Porque Doc A y Doc B deben tener el mismo timestamp."
+      ],
+      "correct_index": 0,
+      "explanation": "El segundo documento solo resulta recuperable una vez extraído el puente intermedio de Hop 1 para formular la subconsulta de Hop 2."
+    },
+    {
+      "id": "w6s3_q3",
+      "question": "¿Qué medida de seguridad y costo es indispensable en un explorador Repo-Scale QA (ps_081)?",
+      "options": [
+        "Concatenar todos los archivos .py del repositorio al inicio del system prompt.",
+        "Proveer primero un mapa estructural ligero, restringir rutas leídas dentro de repo_root (sin path traversal) y aplicar un presupuesto estricto de contexto.",
+        "Ejecutar `eval()` sobre todos los archivos recuperados antes de leerlos.",
+        "Ignorar los nombres de archivo y deduplicar únicamente por tamaño en bytes."
+      ],
+      "correct_index": 1,
+      "explanation": "El patrón mapa ligero -> lectura acotada protege la ventana de contexto y bloquea lecturas arbitrarias fuera de repo_root."
+    }
+  ]
+}

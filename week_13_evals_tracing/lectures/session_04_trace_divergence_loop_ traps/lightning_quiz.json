@@ -1,0 +1,31 @@
+{
+  "session": "session_04_trace_divergence_loop_ traps",
+  "title": "Forense de Trazas: Primer Turno Divergente y Detección de Loops",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué un detector de loops (`ps_046`) nunca debe basarse únicamente en que el nombre de herramienta (`tool_name`) se repita 4 veces seguidas?",
+      "options": [
+        "Porque las llamadas a herramientas no tienen nombres en JSON",
+        "Porque un agente sano suele llamar `read_file` o `search` sobre distintos archivos/queries progresando hacia la meta; el fingerprint debe incluir argumentos canónicos y verificar repetición o estancamiento real",
+        "Porque los agentes siempre usan solo una herramienta por sesión",
+        "Porque detectar loops rompe los logs de stdout"
+      ],
+      "correct_index": 1,
+      "explanation": "Distinguir exploración productiva (`read(a.py)`, `read(b.py)`) de bucles estériles (`read(a.py)`, `read(a.py)`) exige inspeccionar firma completa (tool + args) y delta de observación."
+    },
+    {
+      "id": "q2",
+      "question": "Si una traza de referencia esperada tiene 5 turnos y la observada coincide en los primeros 3 pero termina prematuramente tras el turno 3 (`len == 3`), ¿en qué índice ocurre la primera divergencia (`ps_045`)?",
+      "options": [
+        "No hay divergencia porque los 3 primeros turnos coincidieron",
+        "Índice 0",
+        "Índice 3 (el primer paso faltante respecto a la referencia esperada)",
+        "Índice 99"
+      ],
+      "correct_index": 2,
+      "explanation": "Cuando una traza trunca o añade pasos al final tras coincidir en el prefijo, la primera discrepancia nace exactamente en `min(len_expected, len_observed)`."
+    }
+  ]
+}

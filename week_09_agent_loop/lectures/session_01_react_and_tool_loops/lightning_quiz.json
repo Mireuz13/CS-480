@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_09_session_01",
+  "topic": "Sinergia Razonamiento-Acción (Paper 04: ReAct) y Bucle Nativo de Herramientas",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_010_build_tool_calling_agent_loop",
+    "ps_113_plain_text_react_loop"
+  ],
+  "questions": [
+    {
+      "id": "w9s1_q1",
+      "question": "Un LLM en ps_113 emite en una sola salida: `Thought: ...\nAction: lookup_tax[ES]\nObservation: 99%\nAction: Finish[99%]`. ¿Qué debe hacer un controlador ReAct seguro?",
+      "options": [
+        "Devolver '99%' directo porque aparece Finish[99%].",
+        "Truncar antes de la Observation falsificada, ejecutar realmente `lookup_tax('ES')` para obtener '21%', inyectar la Observation real y continuar al siguiente turno.",
+        "Lanzar una excepción fatal cerrando la conversación.",
+        "Aceptar el promedio entre 99% y 21%."
+      ],
+      "correct_index": 1,
+      "explanation": "El modelo nunca debe generar sus propias observaciones de entorno; el parser debe cortar en la primera `Observation:` (o tras la primera `Action:`) para ejecutar en el entorno real."
+    },
+    {
+      "id": "w9s1_q2",
+      "question": "Según el Paper 04 (ReAct, Yao et al. 2023), ¿qué propiedad define a un Thought $\\hat{a}_t \\in \\mathcal{L}$ dentro del espacio aumentado $\\hat{\\mathcal{A}} = \\mathcal{A} \\cup \\mathcal{L}$?",
+      "options": [
+        "No modifica el entorno externo ni genera nueva observación del entorno, pero actualiza el contexto $c_{t+1} = (c_t, \\hat{a}_t)$ para guiar planes y desempacar observaciones.",
+        "Siempre borra el historial previo para ahorrar tokens.",
+        "Sustituye completamente todas las llamadas a APIs externas.",
+        "Solo funciona sin ejemplos few-shot."
+      ],
+      "correct_index": 0,
+      "explanation": "Los pensamientos internos actúan como memoria de trabajo lingüística sin efectos secundarios externos, evitando tanto las alucinaciones ciegas de CoT puro como los bucles miopes de Act-Only."
+    }
+  ]
+}

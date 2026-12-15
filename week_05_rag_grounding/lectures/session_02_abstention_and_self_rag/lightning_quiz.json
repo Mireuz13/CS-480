@@ -1,0 +1,44 @@
+{
+  "session": "session_02_abstention_and_self_rag",
+  "title": "Abstención Calibrada y Gating Adaptativo (Paper 03: Self-RAG)",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En el Paper 03 (Self-RAG, Asai et al., 2023), ¿qué función cumplen los tokens `Retrieve {yes, no, continue}`, `ISREL`, `ISSUP` e `ISUSE` durante la inferencia?",
+      "options": [
+        "Retrieve decide cuándo buscar o seguir usando el pasaje previo; ISREL filtra relevancia del pasaje; ISSUP evalúa si el segmento está soportado por el pasaje; ISUSE puntúa utilidad percibida (5..1) para guiar beam search o filtros duros",
+        "Todos sirven únicamente para calcular la similitud coseno en FAISS antes de llamar al LLM",
+        "Retrieve=no obliga al sistema a abstenerse siempre, mientras ISSUP mide la velocidad en tokens/segundo",
+        "ISREL e ISSUP solo se usan para ordenar alfabéticamente los doc_ids en respuestas de creatividad"
+      ],
+      "correct_index": 0,
+      "explanation": "Self-RAG unifica predicción de texto y autocrítica mediante tokens especiales: Retrieve controla la recuperación bajo demanda, ISREL e ISSUP garantizan relevancia y soporte factual por segmento, e ISUSE mide utilidad para el ranking o restricciones duras."
+    },
+    {
+      "id": "q2",
+      "question": "Tu gate determinó `Retrieve == yes` para una pregunta sobre la política interna de vacaciones, pero todos los pasajes recuperados reciben `ISREL == irrelevant`. ¿Qué debe hacer el sistema en `ps_026`?",
+      "options": [
+        "Responder usando la memoria paramétrica del LLM con un tono convincente",
+        "Activar abstención calibrada indicando explícitamente que la evidencia disponible no cubre la consulta",
+        "Forzar ISSUP = fully supported para no bloquear la respuesta",
+        "Tratar el caso igual que Retrieve == no y contestar sin citar"
+      ],
+      "correct_index": 1,
+      "explanation": "A diferencia de Retrieve == no (tareas creativas, matemáticas o transformación de texto provisto), cuando una consulta factual requiere evidencia externa y ningún pasaje es relevante ni da soporte, responder desde pesos genera alucinaciones peligrosas."
+    },
+    {
+      "id": "q3",
+      "question": "Según el análisis de umbral adaptativo `delta` y las ablaciones del Paper 03 (Fig. 3c y Tabla 3a), ¿qué riesgo conlleva fijar un `delta` muy alto (ej. 0.90) frente a siempre recuperar `top-1` sin filtro?",
+      "options": [
+        "Un delta muy alto mejora PopQA de cola larga al 100% porque la memoria paramétrica recuerda entidades raras mejor que Wikipedia",
+        "Un delta muy alto reduce llamadas de búsqueda pero desploma la precisión en entidades poco frecuentes (PopQA), mientras que recuperar top-1 ciego sin crítica también cae (43.6 -> 24.7) por pasajes irrelevantes",
+        "Subir delta duplica el número de documentos recuperados por turno",
+        "No existe ningún trade-off entre frecuencia de recuperación, latencia y exactitud"
+      ],
+      "correct_index": 1,
+      "explanation": "Self-RAG demuestra dos extremos dañinos: recuperar a ciegas sin crítica inyecta distractores (caída de 43.6 a 24.7 en PopQA), y suprimir excesivamente la recuperación con delta alto destruye el rendimiento en entidades raras no memorizadas."
+    }
+  ]
+}

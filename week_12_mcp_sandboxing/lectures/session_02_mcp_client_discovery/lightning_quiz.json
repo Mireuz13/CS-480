@@ -1,0 +1,31 @@
+{
+  "session": "session_02_mcp_client_discovery",
+  "title": "Descubrimiento Dinámico e Invocación desde un Cliente MCP",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Qué secuencia exacta completa un handshake MCP cliente -> servidor antes de invocar herramientas?",
+      "options": [
+        "tools/call -> initialize -> tools/list",
+        "initialize (request con id) -> InitializeResult -> notifications/initialized (sin id) -> tools/list",
+        "notifications/initialized -> tools/list",
+        "ping -> pong -> tools/call"
+      ],
+      "correct_index": 1,
+      "explanation": "El cliente envía `initialize`, espera la respuesta del servidor y confirma con `notifications/initialized` antes de descubrir e invocar tools."
+    },
+    {
+      "id": "q2",
+      "question": "Mientras el cliente espera la respuesta de `id=7`, el servidor envía una notificación `notifications/tools/list_changed`. ¿Qué debe hacer el cliente?",
+      "options": [
+        "Lanzar error fatal de protocolo inmediatamente",
+        "Retornar esa notificación como salida de la herramienta llamada",
+        "Manejar/despachar la notificación aparte (invalidando caché si aplica) y seguir leyendo hasta recibir la respuesta con `id == 7`",
+        "Reiniciar todos los IDs de solicitud de nuevo a 1"
+      ],
+      "correct_index": 2,
+      "explanation": "Las notificaciones del servidor pueden llegar de forma asíncrona entre solicitudes; el cliente correlaciona respuestas estrictamente por `id`."
+    }
+  ]
+}

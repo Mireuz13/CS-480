@@ -1,0 +1,85 @@
+[project]
+name = "cs480-agentic-engineering"
+version = "0.1.0"
+description = "CS-480: Ingeniería de Sistemas Agénticos y Producción — Laboratorios, Machine Problems y Evaluaciones"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+    "numpy>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+retrieval = [
+    "transformers>=4.46.0",
+    "torch>=2.5.0",
+    "sentence-transformers>=3.3.0",
+]
+agents = [
+    "openai-agents>=0.0.7",
+    "langgraph>=0.2.50",
+    "mcp>=1.1.0",
+]
+posttraining = [
+    "datasets>=3.1.0",
+    "accelerate>=1.1.0",
+    "peft>=0.13.0",
+    "trl>=0.12.0",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+    "week_00a_python_mastery",
+    "week_00b_algorithms_dsa",
+    "week_00c_stack_warmup",
+    "week_01_model_apis",
+    "week_02_context_engineering",
+    "week_03_retrieval_basics",
+    "week_04_advanced_retrieval",
+    "week_05_rag_grounding",
+    "week_06_agentic_graph_rag",
+    "week_07_tool_specs",
+    "week_08_tool_execution",
+    "week_09_agent_loop",
+    "week_10_coding_agents",
+    "week_11_multi_agent",
+    "week_12_mcp_sandboxing",
+    "week_13_evals_tracing",
+    "week_14_security_cost",
+    "week_15_distributed_prod",
+    "week_16_sft_lora",
+    "week_17_rl_grpo",
+    "week_18_weight_space",
+    "exams",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "live: pruebas que realizan llamadas reales a APIs de LLMs (desactivadas por defecto en corridas offline con -m 'not live')",
+    "optimize: pruebas que verifican cotas cuantitativas de tokens, llamadas, complejidad o latencia",
+    "debug: pruebas que reproducen un fallo silencioso inyectado en starter.py",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+disallow_untyped_defs = false
+warn_return_any = true
+warn_unused_configs = true

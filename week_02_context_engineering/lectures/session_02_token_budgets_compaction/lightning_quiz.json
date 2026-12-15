@@ -1,0 +1,44 @@
+{
+  "session": "session_02_token_budgets_compaction",
+  "title": "Presupuesto de Contexto, Trimming y Compactación con Memoria de Decisiones",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tu historial tiene `[system, user_1, assistant(tool_calls=[tc1, tc2]), tool(tc1), tool(tc2), user_2]`. Al recortar el historial en `ps_039`, el turno `assistant` más `tool(tc1)` y `tool(tc2)` ya no caben completos. ¿Qué debe hacer el recortador?",
+      "options": [
+        "Conservar solo `tool(tc2)` porque contiene el resultado más reciente y borrar `assistant(tool_calls)`",
+        "Tratar `[assistant(tool_calls), tool(tc1), tool(tc2)]` como una unidad atómica indivisible y expulsar el bloque completo sin dejar mensajes `tool` huérfanos ni borrar el `system_prompt`",
+        "Borrar el `system_prompt` para hacer espacio a los dos mensajes `tool`",
+        "Convertir `tool(tc1)` en `role='system'` y eliminar `tool(tc2)`"
+      ],
+      "correct_index": 1,
+      "explanation": "Las APIs rechazan con HTTP 400 cualquier mensaje `role='tool'` cuyo `tool_call_id` no tenga un mensaje `assistant` emparejado inmediatamente antes (y viceversa), y el `system_prompt` inicial debe permanecer anclado."
+    },
+    {
+      "id": "q2",
+      "question": "Un modelo tiene `context_window = 8192` tokens y configuras `max_output_tokens = 2048`. En `ps_035`, ¿cuál es el presupuesto real máximo para los mensajes de entrada (incluyendo framing overhead y herramientas)?",
+      "options": [
+        "8192 tokens, porque los tokens de salida usan un búfer separado",
+        "6144 tokens como techo máximo (`8192 - 2048`, menos cualquier margen de seguridad/framing), medido con el contador exacto de tokens",
+        "10240 tokens, sumando entrada y salida",
+        "Siempre `len(texto) // 4` caracteres sin contar roles ni esquemas"
+      ],
+      "correct_index": 1,
+      "explanation": "La ventana de contexto es compartida entre entrada (prompt + framing + tool specs) y salida (`max_output_tokens`); no reservar la salida o ignorar overhead de mensajes provoca `context_length_exceeded`."
+    },
+    {
+      "id": "q3",
+      "question": "Al implementar compactación de conversaciones largas (`ps_069`, estilo MemGPT), ¿qué garantiza que el agente no contradiga acuerdos previos tras 30 turnos?",
+      "options": [
+        "Resumir toda la conversación incluyendo el último mensaje del usuario en un párrafo literario libre cada 3 turnos",
+        "Compactar solo el prefijo antiguo en un bloque de memoria estructurada (decisiones, hechos, restricciones, pendientes) manteniendo intactos el `system_prompt` y la cola de turnos recientes",
+        "Eliminar todos los turnos anteriores al último cuando se alcanza el 80% de tokens",
+        "Repetir el `system_prompt` después de cada respuesta del asistente"
+      ],
+      "correct_index": 1,
+      "explanation": "Separar la memoria estructurada de decisiones/restricciones (actualizada incrementalmente sobre turnos desalojados) de los últimos turnos recientes intactos evita perder datos críticos y mantiene el foco inmediato del diálogo."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "session": "session_01_pydantic_dirty_json",
+  "title": "Validación Estricta con Pydantic v2, JSON Schema y Parsing Defensivo",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Defines `class BuscarOrden(BaseModel): order_id: str; incluir_items: bool = False`. Al ejecutar `BuscarOrden.model_json_schema()`, ¿qué contiene la clave `\"required\"` y en qué se diferencia de un `TypedDict`?",
+      "options": [
+        "[\"order_id\", \"incluir_items\"]; TypedDict valida los mismos campos automáticamente en runtime",
+        "[\"order_id\"]; incluir_items es opcional por tener default False, y TypedDict no realiza ninguna validación en tiempo de ejecución",
+        "[]; Pydantic marca todos los campos como opcionales por defecto",
+        "[\"incluir_items\"]; TypedDict genera model_json_schema() de forma nativa"
+      ],
+      "correct_index": 1,
+      "explanation": "En Pydantic v2, solo los campos sin valor por defecto forman parte de `required` en el JSON Schema. Además, `TypedDict` solo aporta anotaciones estáticas y no valida entradas ni lanza errores en ejecución."
+    },
+    {
+      "id": "q2",
+      "question": "Lanzas 5 llamadas asíncronas con `asyncio.gather`. Quieres que cada llamada tenga un timeout máximo de 1.5s sin que una tarea lenta haga perder las respuestas de las otras 4. ¿Cuál es el patrón correcto?",
+      "options": [
+        "Envolver `asyncio.gather(*tasks)` completo dentro de un único `asyncio.wait_for(..., timeout=1.5)`",
+        "Usar `time.sleep(1.5)` dentro de un decorador `@retry` antes de cada llamada",
+        "Envolver cada tarea individual en un helper con `asyncio.wait_for(coro, timeout=1.5)` que capture `TimeoutError` y devuelva un resultado de fallo aislado",
+        "Desactivar timeouts y usar un generador con `yield` dentro de `gather`"
+      ],
+      "correct_index": 2,
+      "explanation": "Un `wait_for` alrededor de todo `gather` cancela el grupo completo si una sola tarea excede el límite. Aislar `wait_for` y capturar `TimeoutError` por tarea preserva los resultados exitosos de las demás."
+    },
+    {
+      "id": "q3",
+      "question": "Implementas un decorador `@retry` con exponential backoff (1s, 2s, 4s) y un parser de JSON sucio. ¿Cuál práctica introduce un bug silencioso o desperdicio grave en producción?",
+      "options": [
+        "Limpiar bloques ```json ... ``` con regex no-greedy y validar el resultado con `BaseModel.model_validate_json`",
+        "Limitar `@retry` únicamente a una tupla explícita de excepciones transitorias",
+        "Capturar `Exception` genérica (incluyendo `ValidationError` o `JSONDecodeError` determinista) en `@retry` y usar `re.DOTALL` con `r\"\\{.*\\}\"` greedy sobre múltiples bloques",
+        "Usar `yield` en el generador de tokens para emitir palabra por palabra en memoria O(1)"
+      ],
+      "correct_index": 2,
+      "explanation": "Un patrón greedy `r\"\\{.*\\}\"` con `DOTALL` fusiona el primer `{` y el último `}` de múltiples objetos rompiendo el JSON, y reintentar con backoff exponencial sobre errores no transitorios desperdicia segundos sin resolver nada."
+    }
+  ]
+}

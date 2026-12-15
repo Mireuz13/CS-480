@@ -1,0 +1,44 @@
+{
+  "session": "session_02_chunking_and_provenance",
+  "title": "Estrategias de Chunking y Trazabilidad de Metadatos (Provenance)",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Configuras un chunker con chunk_size=200 y overlap=200 (o mayor), y pruebas sobre un texto con una URL continua de 350 caracteres sin espacios. ¿Qué dos fallos debes prevenir?",
+      "options": [
+        "Que el documento se convierta automáticamente a minúsculas y pierda los signos de puntuación",
+        "Un bucle infinito cuando overlap >= chunk_size (validar 0 <= overlap < chunk_size) y un chunk vacío o estancamiento si una palabra/URL excede chunk_size sin frontera previa",
+        "Que Python lance OverflowError en strings de más de 256 caracteres",
+        "Que el chunker agregue tokens <pad> al final del texto"
+      ],
+      "correct_index": 1,
+      "explanation": "Si step = chunk_size - overlap <= 0 el cursor no avanza (bucle infinito). Y si no hay espacios dentro de la ventana, retroceder hasta antes de start produciría chunks vacíos; debe aplicarse corte de respaldo garantizando avance."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué es un error calcular `char_start` usando `raw_doc.find(chunk_text)` después de trocear con `' '.join(text.split())`?",
+      "options": [
+        "Porque str.find() no funciona en Python 3.11+ sobre strings UTF-8",
+        "Porque `' '.join(text.split())` destruye saltos de línea e indentación rompiendo la coincidencia exacta, y `.find()` siempre devuelve la primera ocurrencia si el texto se repite en otra sección",
+        "Porque Provenance solo requiere doc_id y nunca necesita char_start ni char_end",
+        "Porque .find() modifica el documento original in-place"
+      ],
+      "correct_index": 1,
+      "explanation": "El invariante de auditoría exige raw_doc[char_start:char_end] == chunk.text. Normalizar con .split() rompe código/formato y .find() confunde cláusulas repetidas entre secciones distintas."
+    },
+    {
+      "id": "q3",
+      "question": "¿Qué conjunto mínimo de campos en `Provenance` permite auditar citas, preservar el orden de lectura dentro del archivo y filtrar o contextualizar por encabezado?",
+      "options": [
+        "Solo el vector embedding y su norma L2",
+        "doc_id, chunk_index, char_start, char_end y section",
+        "Únicamente el número total de tokens BPE del documento",
+        "El timestamp del sistema operativo y la dirección IP del servidor"
+      ],
+      "correct_index": 1,
+      "explanation": "doc_id identifica la fuente, chunk_index reconstruye el orden o vecinos adyacentes, [char_start:char_end] verifica el span exacto y section aporta jerarquía semántica al chunk."
+    }
+  ]
+}

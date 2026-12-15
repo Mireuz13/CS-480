@@ -1,0 +1,44 @@
+{
+  "session": "session_01_query_rewriting_prefiltering",
+  "title": "Query Rewriting y Pre-Filtrado por Metadatos antes del Ranking",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tienes 50,000 documentos indexados y solo 30 pertenecen a `tenant_id == \"acme\"`. Pides `k = 5` usando Post-Filtering después de obtener el Top-5 global por similitud coseno. ¿Qué falla en producción?",
+      "options": [
+        "Post-Filtering siempre duplica la precisión porque compara contra todo el universo primero",
+        "Si ninguno de los 5 vecinos globales pertenece a `acme`, el filtro devuelve 0 resultados (o menos de k), aunque había 30 documentos válidos disponibles",
+        "Post-Filtering convierte automáticamente la búsqueda semántica en BM25",
+        "El filtro elimina la necesidad de calcular similitud entre vectores"
+      ],
+      "correct_index": 1,
+      "explanation": "Cuando el filtro es selectivo, los Top-K globales suelen estar ocupados por otros metadatos; filtrar después del corte provoca resultados vacíos o incompletos, mientras que Pre-Filtering restringe el espacio antes de seleccionar el Top-K."
+    },
+    {
+      "id": "q2",
+      "question": "Un usuario escribe en el chat: `\"¿Por qué me tiró error 429 ayer al subir el CSV?\"`. ¿Cuál es el comportamiento correcto de un módulo de Query Rewriting (`ps_075`) antes de buscar en documentación técnica?",
+      "options": [
+        "Reemplazar \"429\" por \"cualquier fallo de red\" para generalizar la consulta",
+        "Alinear términos coloquiales al vocabulario del corpus (ej. `rate limit` / `importación CSV`) preservando intactos los tokens críticos literales como `429`",
+        "Borrar los sustantivos y agregar 20 sinónimos genéricos de \"error\"",
+        "Usar el resultado de un documento de otro cliente para completar la pregunta"
+      ],
+      "correct_index": 1,
+      "explanation": "El Query Rewriting cierra la brecha léxica entre lenguaje conversacional y documentación técnica, pero jamás debe destruir códigos exactos (`429`) ni inyectar ruido masivo que cause query drift."
+    },
+    {
+      "id": "q3",
+      "question": "En un sistema multi-tenant con Pre-Filtering (`ps_076`), ejecutas una búsqueda con `filters = {\"tenant_id\": \"acme\", \"year\": 2025}` y 0 documentos cumplen ambos criterios. ¿Qué debe devolver tu función?",
+      "options": [
+        "Los Top-K globales sin filtro para no mostrar una pantalla vacía al usuario",
+        "Una lista vacía `[]` respetando estrictamente el filtro sin filtrar datos de otro tenant",
+        "El último documento indexado de cualquier año",
+        "Lanzar `ZeroDivisionError` para alertar al cliente"
+      ],
+      "correct_index": 1,
+      "explanation": "Relajar un filtro de metadatos como fallback rompe el contrato de negocio y puede exponer documentos confidenciales de otros tenants; sin candidatos válidos, el resultado correcto es `[]`."
+    }
+  ]
+}

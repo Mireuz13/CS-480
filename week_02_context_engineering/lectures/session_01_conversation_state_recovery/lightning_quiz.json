@@ -1,0 +1,44 @@
+{
+  "session": "session_01_conversation_state_recovery",
+  "title": "Estado Conversacional, Auto-Reparación JSON y Respuestas Truncadas",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Creas un wrapper conversacional en Python con `def __init__(self, history: list[dict] = []): self.history = history` y dos clientes distintos llaman `s1 = Chat()` y `s2 = Chat()`. ¿Qué falla silenciosamente en producción?",
+      "options": [
+        "Python lanza SyntaxError al instanciar el segundo objeto",
+        "Ambas sesiones comparten la misma lista mutable en memoria (aliasing), provocando fuga de mensajes privados entre usuarios",
+        "El modelo rechaza mensajes con role='user' si no vienen ordenados alfabéticamente",
+        "La API del LLM guarda automáticamente una copia aislada en el servidor por IP"
+      ],
+      "correct_index": 1,
+      "explanation": "Los valores por defecto mutables en Python se evalúan una sola vez al definir la función, y asignar listas externas sin copia defensiva provoca aliasing entre sesiones o mutación del historial del llamador."
+    },
+    {
+      "id": "q2",
+      "question": "Un modelo devuelve `'{\"items\": [\"a\"], \"count\": \"3\"}'` pero tu schema Pydantic exige `count: int`. ¿Cuál es la estrategia correcta de auto-reparación en ps_062?",
+      "options": [
+        "Reenviar exactamente los mismos mensajes originales sin mencionar el fallo esperando otra muestra aleatoria",
+        "Agregar la respuesta inválida como turno assistant y un turno user con el error exacto de Pydantic/parsing, acotado a max_repairs, sin contaminar el historial final",
+        "Convertir todos los strings del JSON a enteros usando eval()",
+        "Guardar el error de validación dentro del system_prompt de todas las sesiones futuras"
+      ],
+      "correct_index": 1,
+      "explanation": "El reprompting dirigido expone al modelo exactamente qué falló (texto generado + error específico de JSONDecodeError/ValidationError), logrando convergencia rápida y manteniendo limpio el historial de la sesión."
+    },
+    {
+      "id": "q3",
+      "question": "Recibes un primer fragmento con `finish_reason='length'` terminado en `'...procesando solici'` y la llamada de continuación devuelve `'solicitud completada.'`. ¿Cómo debe ensamblar ps_063 la respuesta final?",
+      "options": [
+        "Unir con un espacio: `'...procesando solici solicitud completada.'`",
+        "Descartar el primer fragmento y devolver solo `'solicitud completada.'`",
+        "Detectar el mayor solapamiento exacto sufijo-prefijo (`'solici'`) y coser sin duplicar ni insertar espacios: `'...procesando solicitud completada.'`",
+        "Reemplazar el finish_reason='length' por 'stop' antes de concatenar directo `'...procesando solicisolicitud completada.'`"
+      ],
+      "correct_index": 2,
+      "explanation": "Cuando la generación se corta por longitud, calcular el mayor solapamiento sufijo-prefijo evita tanto palabras partidas por espacios artificiales como texto duplicado si el modelo retoma desde tokens previos."
+    }
+  ]
+}

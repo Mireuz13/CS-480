@@ -1,0 +1,44 @@
+{
+  "session": "session_03_bm25_and_hybrid_rrf",
+  "title": "BM25 desde Cero y Fusión Híbrida con Reciprocal Rank Fusion (RRF)",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En la fórmula de BM25 `(k1 + 1) * tf / (tf + k1 * (1 - b + b * dl / avgdl))` junto con IDF estable, ¿qué dos problemas evita frente a TF-IDF ingenuo?",
+      "options": [
+        "Evita tener que tokenizar el texto y elimina la necesidad de un índice invertido",
+        "Acota el impacto de repetir un término muchas veces (saturación hasta techo k1 + 1), penaliza documentos excesivamente largos (b) y evita IDF negativos en términos frecuentes con ln(1 + ...)",
+        "Convierte los scores de BM25 automáticamente al rango [-1, 1] igual que la similitud coseno",
+        "Hace que todos los documentos reciban exactamente el mismo puntaje independientemente de su longitud"
+      ],
+      "correct_index": 1,
+      "explanation": "k1 controla la saturación asintótica de frecuencia (evitando keyword stuffing), b ajusta por longitud relativa dl/avgdl y sumar 1 dentro del logaritmo de IDF garantiza pesos no negativos incluso si df > N/2."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué Reciprocal Rank Fusion `RRF(d) = sum(1 / (k + rank_r(d)))` supera a sumar directamente `bm25_score + cosine_score` sin calibrar?",
+      "options": [
+        "Porque RRF solo opera sobre posiciones ordinales (invariante a escala), evitando que BM25 no acotado [0, inf) aplaste al coseno [-1, 1] o que outliers rompan la normalización min-max",
+        "Porque RRF descarta automáticamente todos los documentos devueltos por BM25",
+        "Porque RRF multiplica ambos scores crudos produciendo un valor en dólares",
+        "Porque los scores de BM25 siempre son menores que los de similitud coseno"
+      ],
+      "correct_index": 0,
+      "explanation": "BM25 produce valores no acotados (ej. 18.5) mientras el coseno vive en [-1, 1]. RRF convierte cualquier ranking heterogéneo a 1/(k + rank) sin requerir calibración ni hiperparámetros por dominio."
+    },
+    {
+      "id": "q3",
+      "question": "Al implementar RRF (`k=60`, rank 1-based) sobre dos rankings donde `doc_A` está en rank 1 de BM25 pero ausente en Denso, y `doc_B` aparece dos veces en el ranking Denso, ¿qué es obligatorio?",
+      "options": [
+        "Eliminar `doc_A` del resultado final porque no apareció en ambas listas",
+        "Sumar únicamente `1/(60+1)` para `doc_A` (sin inventar rango en Denso), deduplicar `doc_B` quedándose con su mejor rango por lista, y usar un desempate determinista",
+        "Usar rango 0-based con k=0 para que el primer documento tenga score infinito",
+        "Contar ambas apariciones de `doc_B` para duplicar su puntaje RRF"
+      ],
+      "correct_index": 1,
+      "explanation": "RRF suma contribuciones solo de las listas donde el documento aparece; cada ranking debe deduplicarse por doc_id (conservando su mejor posición) y ordenarse con desempate determinista."
+    }
+  ]
+}

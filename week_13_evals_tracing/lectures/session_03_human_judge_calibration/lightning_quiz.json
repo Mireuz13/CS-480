@@ -1,0 +1,31 @@
+{
+  "session": "session_03_human_judge_calibration",
+  "title": "Calibración Estadística del Juez LLM frente a Humanos",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Si sobre 10 ejemplos un humano etiqueta 8 como `PASS` y 2 como `FAIL`, y el juez LLM predice `PASS` para los 10, ¿qué valores obtienen Raw Agreement y Cohen's Kappa?",
+      "options": [
+        "Agreement = 0.80, Kappa = 0.80",
+        "Agreement = 0.80, Kappa = 0.0 (el juez no aporta señal por encima del azar dada su distribución marginal)",
+        "Agreement = 1.00, Kappa = 1.00",
+        "Agreement = 0.20, Kappa = -0.5"
+      ],
+      "correct_index": 1,
+      "explanation": "Al predecir siempre la misma clase, P_e iguala exactamente P_o = 0.80, por lo que κ = (0.80 - 0.80)/(1 - 0.80) = 0.0."
+    },
+    {
+      "id": "q2",
+      "question": "Si el juez puntúa consistentemente +0.8 puntos por encima de los revisores humanos en una escala 1–5 pero con correlación positiva fuerte, ¿cómo lo calibras?",
+      "options": [
+        "Aumentar temperatura del juez a 1.8",
+        "Restar el sesgo sistemático (offset) o re-optimizar el umbral de aprobación sobre un conjunto de validación anotado por humanos",
+        "Descartar las etiquetas humanas por ser menos ruidosas",
+        "Sumar +1 a todas las puntuaciones"
+      ],
+      "correct_index": 1,
+      "explanation": "El sesgo aditivo constante o desplazamiento de escala se corrige calibrando el offset y el umbral frente a etiquetas humanas."
+    }
+  ]
+}

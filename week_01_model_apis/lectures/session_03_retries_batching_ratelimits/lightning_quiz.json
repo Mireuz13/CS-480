@@ -1,0 +1,44 @@
+{
+  "session": "session_03_retries_batching_ratelimits",
+  "title": "Resiliencia en Producción: Exponential Backoff y Rate-Limited Batching",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tu cliente recibe sucesivamente errores HTTP 400, 401, 429 (con Retry-After: 4) y 503. ¿Cuáles deben reintentarse y cuáles deben abortar de inmediato?",
+      "options": [
+        "Reintentar todos con Full Jitter excepto el 503",
+        "Abortar de inmediato en 400 y 401 (errores fatales del cliente) y reintentar 429 y 503 respetando al menos 4 segundos en el 429",
+        "Reintentar 401 cambiando el jitter a 0.1s y abortar en 429",
+        "Reintentar todos exactamente max_retries veces antes de inspeccionar el código HTTP"
+      ],
+      "correct_index": 1,
+      "explanation": "Los códigos 400, 401, 403 y 404 señalan errores deterministas del cliente que no cambian al reintentar; 429 y 500/502/503/504 son transitorios y deben esperar al menos Retry-After cuando exista."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué se aplica Full Jitter (random.uniform(0, min(max_delay, base * 2**attempt))) en lugar de dormir exactamente base * 2**attempt segundos?",
+      "options": [
+        "Porque evita el efecto Thundering Herd dispersando en el tiempo a cientos de clientes que fallaron simultáneamente",
+        "Porque convierte peticiones HTTP 400 en 200 OK automáticamente",
+        "Porque elimina la necesidad de respetar el header Retry-After",
+        "Porque reduce a cero el consumo de tokens de salida"
+      ],
+      "correct_index": 0,
+      "explanation": "Sin jitter, todos los workers que fallan al mismo tiempo vuelven a golpear juntos en 1s, 3s, 7s (Thundering Herd). Full Jitter reparte las re-llegadas uniformemente sobre [0, cap]."
+    },
+    {
+      "id": "q3",
+      "question": "Un batcher concurrente tiene RPM=60 y TPM=30_000, y usas asyncio.Semaphore(10) sin medir tokens. Envías 10 prompts de 12_000 tokens cada uno al instante. ¿Qué sucede?",
+      "options": [
+        "No hay problema porque 10 peticiones está por debajo de 60 RPM",
+        "Aunque no superas 60 RPM, consumes 120_000 tokens en el primer segundo y disparas errores 429 por exceder el TPM; además debes preservar el orden original y rechazar ítems > TPM",
+        "El Semaphore convierte automáticamente el TPM en RPM",
+        "Solo los tokens de respuesta cuentan para el límite TPM"
+      ],
+      "correct_index": 1,
+      "explanation": "Las APIs aplican RPM y TPM simultáneamente. Además, todo batcher debe validar que ningún ítem individual exceda el límite TPM (para evitar deadlock) y devolver resultados en el orden de entrada."
+    }
+  ]
+}

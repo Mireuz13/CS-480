@@ -1,0 +1,44 @@
+{
+  "session": "session_01_embeddings_dense_search",
+  "title": "Espacios Vectoriales, Similitud Coseno y Top-K Denso (Paper 02: RAG)",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Según Lewis et al. (2020, Paper 02: RAG), ¿qué demuestra el experimento de hot-swapping sobre 82 líderes mundiales entre los índices de Wikipedia de 2016 y 2018?",
+      "options": [
+        "Que actualizar el mundo requiere reentrenar tanto BART como el Document Encoder DPR",
+        "Que reemplazar solo el índice no paramétrico sin reentrenar pesos logra 70%/68% de acierto con el índice correcto frente a 12%/4% con el índice desfasado",
+        "Que RAG-Sequence y RAG-Token producen exactamente la misma distribución aunque generen respuestas de 50 tokens",
+        "Que el retriever denso supera a BM25 en absolutamente todos los benchmarks, incluido FEVER"
+      ],
+      "correct_index": 1,
+      "explanation": "La memoria no paramétrica es legible y reemplazable en caliente (hot-swap): cambiando solo el índice FAISS sin reentrenar, RAG acierta 70% (2016) y 68% (2018) vs. 12%/4% desfasado. Además, en FEVER entity-centric gana RAG-BM25."
+    },
+    {
+      "id": "q2",
+      "question": "Tienes query=[1.0, 0.0], doc_A=[10.0, 10.0] (45°) y doc_B=[2.0, 0.0] (0°), además de doc_C=[0.0, 0.0]. ¿Cuándo coinciden el ordenamiento por dot product y por similitud coseno?",
+      "options": [
+        "Siempre, porque la magnitud de los vectores nunca afecta al producto punto",
+        "Únicamente cuando los embeddings están normalizados L2 (norma = 1); además la similitud coseno debe devolver 0.0 para doc_C evitando NaN",
+        "Solo si usamos RAG-Token en lugar de RAG-Sequence",
+        "Cuando no se aplica mean_pooling sino el último token <pad>"
+      ],
+      "correct_index": 1,
+      "explanation": "Sin normalización L2, dot(query, doc_A)=10.0 supera a dot(query, doc_B)=2.0 aunque doc_B tenga coseno 1.0 y doc_A solo 0.707. Con vectores unitarios L2, dot == cosine; y un vector nulo debe dar 0.0 seguro, nunca NaN."
+    },
+    {
+      "id": "q3",
+      "question": "Al extraer embeddings con Hugging Face en un batch con secuencias de distinta longitud (`attention_mask` con 1s y 0s), ¿por qué `last_hidden_state.mean(dim=1)` introduce un bug silencioso?",
+      "options": [
+        "Porque promedia también los vectores ocultos de los tokens <pad>, desplazando el embedding según el largo del documento más largo del batch",
+        "Porque PyTorch convierte automáticamente los tokens <pad> en NaN",
+        "Porque attention_mask solo se usa durante el preentrenamiento y no en inferencia",
+        "Porque mean(dim=1) colapsa la dimensión del embedding H en lugar de la secuencia T"
+      ],
+      "correct_index": 0,
+      "explanation": "En Transformers, las posiciones <pad> tienen activaciones no nulas en last_hidden_state. Hay que enmascarar con attention_mask.unsqueeze(-1), sumar y dividir por mask.sum(dim=1).clamp(min=1e-9) antes de normalizar L2."
+    }
+  ]
+}

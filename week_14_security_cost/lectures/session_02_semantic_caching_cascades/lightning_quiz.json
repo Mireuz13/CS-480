@@ -1,0 +1,43 @@
+{
+  "session": "session_02_semantic_caching_cascades",
+  "title": "Caché Semántico y Cascadas de Modelos (FrugalGPT)",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cuál de las tres estrategias de FrugalGPT enruta consultas simples a un modelo económico y solo escala las complejas cuando un scorer indica baja confianza?",
+      "options": [
+        "Gradient accumulation",
+        "LLM Cascade (cascada adaptativa)",
+        "Right-padding batching",
+        "Indirect Prompt Injection"
+      ],
+      "correct_index": 1,
+      "explanation": "FrugalGPT evalúa modelos secuencialmente en orden de costo creciente y se detiene tan pronto un scorer aprueba la calidad de la respuesta."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué un caché semántico (`ps_023`) DEBE aislar búsquedas por `tenant_id` / `namespace` además de exigir alta similitud coseno?",
+      "options": [
+        "Porque numpy solo indexa strings cortos",
+        "Para impedir que la respuesta privada o específica de un usuario/sistema se devuelva a otro usuario distinto cuya pregunta sea semánticamente parecida",
+        "Para reducir la dimensión del embedding a cero",
+        "Porque cosine similarity es siempre negativa sin tenant_id"
+      ],
+      "correct_index": 1,
+      "explanation": "Compartir caché semántico entre tenants o prompts de sistema distintos genera fugas graves de privacidad y respuestas incoherentes."
+    },
+    {
+      "id": "q3",
+      "question": "En tu aplicación, el modelo barato cuesta $0.01 y resuelve el 80% de queries con confianza suficiente, mientras el modelo fuerte cuesta $0.20. ¿Cuál es el costo promedio aproximado por query en una cascada frente a llamar directo al modelo fuerte?",
+      "options": [
+        "$0.21 (más caro en promedio)",
+        "$0.05 (75% de ahorro: $0.01 + 0.20 * $0.20)",
+        "$0.20 (sin cambios)",
+        "$0.001"
+      ],
+      "correct_index": 1,
+      "explanation": "Solo el 20% escala al tier caro (`0.2 * $0.20 = $0.04`), sumado a `$0.01` del primer intento da `$0.05` por consulta promedio frente a `$0.20`."
+    }
+  ]
+}

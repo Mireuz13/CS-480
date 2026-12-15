@@ -1,0 +1,43 @@
+{
+  "session": "session_02_llm_as_a_judge_biases",
+  "title": "LLM-as-a-Judge y Mitigación de Sesgos (MT-Bench)",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Según Zheng et al. (Section 3.4), si evaluamos `(A, B)` ganando la posición 1 (`A`) y luego invertimos a `(B, A)` ganando nuevamente la posición 1 (`B`), ¿cómo debe resolverlo el algoritmo conservador de swap (`ps_110`)?",
+      "options": [
+        "Dar ganador a A por haber ganado en orden original",
+        "Hacer una tercera llamada con temperatura 2.0",
+        "Declarar un empate (`tie`) y registrar inconsistencia posicional",
+        "Calcular la media de tokens y dar ganador al más largo"
+      ],
+      "correct_index": 2,
+      "explanation": "La estrategia conservadora solo declara victoria cuando la misma respuesta gana en ambos órdenes; si el veredicto se invierte, se trata de sesgo de posición y se marca empate."
+    },
+    {
+      "id": "q2",
+      "question": "En MT-Bench (Table 4), ¿qué técnica redujo la tasa de error de GPT-4 juzgando preguntas matemáticas del 70% (`14/20`) al 15% (`3/20`)?",
+      "options": [
+        "Prompt default sin explicación",
+        "Eliminar números del texto antes de evaluarlos",
+        "Reference-guided judge: generar primero la solución de referencia de forma independiente y mostrarla al juez",
+        "Evaluar únicamente preguntas de opción múltiple MMLU"
+      ],
+      "correct_index": 2,
+      "explanation": "Generar una referencia independiente impide que las derivaciones engañosas de los candidatos arrastren al razonamiento del juez."
+    },
+    {
+      "id": "q3",
+      "question": "¿Cuál fue la vulnerabilidad observada bajo el ataque de 'lista repetitiva' (verbosity bias, Table 3) en GPT-3.5 y Claude-v1?",
+      "options": [
+        "0% de tasa de fallo",
+        "5.0% de tasa de fallo",
+        "91.3% de tasa de fallo (favorecieron respuestas infladas y repetitivas sin información nueva)",
+        "Solo fallaron si la respuesta tenía menos de 5 palabras"
+      ],
+      "correct_index": 2,
+      "explanation": "Tanto GPT-3.5 como Claude-v1 exhibieron 91.3% de fallo ante listas reescritas innecesariamente largas."
+    }
+  ]
+}

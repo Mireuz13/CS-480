@@ -1,0 +1,49 @@
+{
+  "status": "ready",
+  "session_id": "week_06_session_04",
+  "topic": "Árboles Jerárquicos RAPTOR, GraphRAG Map-Reduce y Vectorless RAG (Jev)",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_124_raptor_hierarchical_tree",
+    "ps_125_graphrag_community_merge",
+    "mp04b_vectorless_rag_on_jev"
+  ],
+  "questions": [
+    {
+      "id": "w6s4_q1",
+      "question": "¿En qué consiste exactamente la estrategia 'Collapsed Tree Retrieval' de RAPTOR (ps_124)?",
+      "options": [
+        "Eliminar las hojas originales y consultar exclusivamente el resumen raíz de nivel máximo.",
+        "Aplanar todos los nodos de todos los niveles (hojas L0 + resúmenes L1/L2...) en un mismo índice y seleccionar los más similares dentro del presupuesto de tokens.",
+        "Bajar obligatoriamente solo por la rama ganadora desde la raíz sin mirar nodos hermanos.",
+        "Concatenar el árbol entero como JSON en cada llamada."
+      ],
+      "correct_index": 1,
+      "explanation": "Collapsed Tree coloca simultáneamente hojas detalladas y resúmenes jerárquicos en el mismo pool de búsqueda por similitud, permitiendo capturar tanto detalles finos como visiones globales."
+    },
+    {
+      "id": "w6s4_q2",
+      "question": "Antes de ejecutar detección de comunidades y map-reduce en GraphRAG (ps_125), ¿por qué es crítico canonicalizar entidades y fusionar aristas?",
+      "options": [
+        "Porque variantes como 'AuthSvc' y 'auth-service' fragmentarían una misma comunidad en subgrafos desconectados con pesos y evidencia dispersa.",
+        "Porque las comunidades de grafo solo pueden tener exactamente 2 nodos.",
+        "Para borrar todas las relaciones dirigidas del grafo.",
+        "Para convertir el grafo en una tabla plana sin relaciones."
+      ],
+      "correct_index": 0,
+      "explanation": "La canonicalización unifica alias de una misma entidad y agrega aristas duplicadas para que la topología de comunidades represente el conocimiento real del dominio."
+    },
+    {
+      "id": "w6s4_q3",
+      "question": "¿Por qué Vectorless RAG en documentación técnica estructurada (mp04b) pondera encabezados de sección junto con BM25 en lugar de contar apariciones crudas?",
+      "options": [
+        "Para evitar que secciones enormes repitan un término casualmente y ganen por longitud frente a secciones concisas cuyo título trata exactamente el tema.",
+        "Para ignorar completamente el texto del cuerpo del documento.",
+        "Porque BM25 requiere vectores densos de dimensión 768.",
+        "Porque los encabezados nunca deben superar 3 caracteres."
+      ],
+      "correct_index": 0,
+      "explanation": "La normalización de longitud de BM25 (parámetro b) combinada con boost jerárquico de ruta/título evita el sesgo por longitud y aprovecha la estructura nativa del documento sin GPU ni drift de embeddings."
+    }
+  ]
+}

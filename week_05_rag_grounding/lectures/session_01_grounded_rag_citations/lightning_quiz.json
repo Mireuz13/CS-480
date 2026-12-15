@@ -1,0 +1,44 @@
+{
+  "session": "session_01_grounded_rag_citations",
+  "title": "Pipeline RAG con Citas Verificables por Oración",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Según el Paper 02 (Lewis et al., 2020), ¿cuál es la diferencia arquitectónica entre RAG-Sequence y RAG-Token y por qué ambos requieren una capa adicional para producción auditada?",
+      "options": [
+        "RAG-Sequence usa un único documento latente z para toda la secuencia y RAG-Token puede cambiar de documento en cada token; ninguno emite ni verifica citas explícitas [doc_id] por defecto",
+        "RAG-Sequence no utiliza ningún retriever y RAG-Token solo funciona con texto de un solo documento",
+        "RAG-Token entrena únicamente la memoria paramétrica y prohíbe actualizar el índice FAISS",
+        "Ambos modelos verifican automáticamente cada oración contra el corpus antes de decodificar cualquier token"
+      ],
+      "correct_index": 0,
+      "explanation": "RAG marginaliza sobre documentos latentes z (por secuencia completa en RAG-Sequence o por token en RAG-Token, Fig. 2), pero en producción necesitamos exponer citas [doc_id] explícitas y auditar soporte oración por oración para evitar fugas paramétricas."
+    },
+    {
+      "id": "q2",
+      "question": "Recuperaste únicamente [doc_1, doc_2]. El modelo genera: 'La API vence en 30 días [doc_1]. Además incluye soporte telefónico [doc_2].' Al inspeccionar [doc_2], solo habla de horarios de facturación. ¿Qué falla en una verificación que solo revisa `doc_id in retrieved_ids`?",
+      "options": [
+        "Rechaza erróneamente la primera oración por tener menos de 10 palabras",
+        "Aprueba silenciosamente la segunda oración porque [doc_2] existe en retrieved_ids, aunque el pasaje no respalda el reclamo factual (citation mismatch)",
+        "Lanza ValueError automáticamente al detectar más de una oración",
+        "Convierte [doc_2] en [doc_1] durante el post-procesamiento"
+      ],
+      "correct_index": 1,
+      "explanation": "Verificar la whitelist de IDs atrapa citas fantasma ([doc_9]), pero no atrapa citas cosméticas donde un ID real no respalda la afirmación (como el caso 'The Lie' vs 'Lying' en Paper 03 Tabla 6). Se requiere además verificación de soporte/entailment por oración."
+    },
+    {
+      "id": "q3",
+      "question": "En un verificador oración-por-oración (`ps_074`), recibes: 'La versión v2.1 exige OAuth2 [doc_1] con rotación cada 24h [doc_2].' ¿Cómo debe validarse correctamente?",
+      "options": [
+        "Partiendo en el punto de 'v2.1' y rechazando 'La versión v2' por no tener cita",
+        "Protegiendo números de versión al segmentar y evaluando que {doc_1, doc_2} existan en retrieved_ids y soporten en conjunto la oración completa",
+        "Exigiendo que doc_1 por sí solo contenga también la rotación de 24h",
+        "Ignorando la segunda etiqueta [doc_2] porque solo se permite una cita por respuesta"
+      ],
+      "correct_index": 1,
+      "explanation": "El segmentador debe evitar rupturas falsas en abreviaturas o versiones (v2.1), y las afirmaciones multi-documento válidas ([doc_1][doc_2]) deben verificarse contra la unión de los pasajes citados tras validar que todos los IDs existan en el Top-K."
+    }
+  ]
+}

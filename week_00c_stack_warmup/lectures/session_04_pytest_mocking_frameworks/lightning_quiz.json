@@ -1,0 +1,44 @@
+{
+  "session": "session_04_pytest_mocking_frameworks",
+  "title": "Testing Determinista sin Red (Mocking) y Hola Mundo en Frameworks",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "El archivo `agent_http.py` importa `from httpx import AsyncClient`. En tu test escribes `monkeypatch.setattr(\"httpx.AsyncClient\", FakeClient)`. ¿Qué sucede al ejecutar el test?",
+      "options": [
+        "`agent_http.py` usa `FakeClient` automáticamente porque comparte el mismo paquete",
+        "`agent_http.py` conserva su referencia local original a `AsyncClient` e intenta hacer llamadas de red reales; debes parchear `\"agent_http.AsyncClient\"` o inyectar `httpx.MockTransport`",
+        "`pytest` lanza `ImportError` antes de iniciar la recolección de tests",
+        "`monkeypatch` convierte automáticamente `FakeClient` en `AsyncMock`"
+      ],
+      "correct_index": 1,
+      "explanation": "`monkeypatch` debe apuntar al namespace donde el símbolo es buscado (`agent_http.AsyncClient`), aunque la práctica más limpia y desacoplada en HTTPX es inyectar un `httpx.MockTransport`."
+    },
+    {
+      "id": "q2",
+      "question": "¿Cuál ventaja crítica ofrece `httpx.MockTransport` frente a ejecutar solo tests `@pytest.mark.live` en una suite de agentes?",
+      "options": [
+        "Permite probar deterministamente códigos `429`, `500`, headers `Retry-After` y payloads malformados en milisegundos y sin red (`-m \"not live\"`)",
+        "Entrena localmente los pesos del modelo para evitar errores de sintaxis",
+        "Omite por completo la validación de `headers` y del cuerpo JSON de la petición saliente",
+        "Solo funciona si existe una variable `OPENAI_API_KEY` válida en el entorno"
+      ],
+      "correct_index": 0,
+      "explanation": "Inyectar `MockTransport` permite inspeccionar la `httpx.Request` saliente y simular respuestas de fallo o éxito de forma 100% reproducible, offline y rápida."
+    },
+    {
+      "id": "q3",
+      "question": "Comparando un agente mínimo con 1 herramienta en **OpenAI Agents SDK** vs **LangGraph**, ¿qué afirmación describe correctamente su anatomía?",
+      "options": [
+        "OpenAI Agents SDK requiere definir manualmente nodos y aristas condicionales, mientras LangGraph no soporta herramientas",
+        "En OpenAI Agents SDK declaras `Agent` + `@function_tool` y `Runner` gestiona el bucle implícitamente; en LangGraph modelas explícitamente el estado (`StateGraph`), los nodos (`agent`/`tools`) y la arista condicional hacia `END`, ejecutando ambos el mismo ciclo `LLM -> Tool -> Observation`",
+        "LangGraph no utiliza type hints ni docstrings para describir herramientas al LLM",
+        "Ninguno de los dos frameworks puede probarse offline mediante clientes o modelos mockeados"
+      ],
+      "correct_index": 1,
+      "explanation": "Ambos frameworks ejecutan el ciclo agéntico estándar `LLM -> Tool Call -> Ejecución -> Observación`; OpenAI Agents SDK encapsula el bucle detrás de `Runner`, mientras LangGraph lo expone explícitamente como grafo cíclico de estado."
+    }
+  ]
+}

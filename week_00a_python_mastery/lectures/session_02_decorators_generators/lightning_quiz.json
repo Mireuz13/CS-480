@@ -1,0 +1,44 @@
+{
+  "session": "session_02_decorators_generators",
+  "title": "Decoradores con Estado y Pipelines en Streaming O(1)",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Decoraste la función `def search(query: str, limit: int = 5)` con `@rate_limit(10)` pero olvidaste `@functools.wraps(fn)` en el wrapper. ¿Qué ocurre cuando el agente usa `inspect.signature(search)` para construir el Tool Spec del LLM?",
+      "options": [
+        "Devuelve igualmente (query: str, limit: int = 5) porque Python lee el código fuente original",
+        "Devuelve la firma genérica del wrapper (ej. (*args, **kwargs)), ocultando los parámetros reales al modelo",
+        "Lanza SyntaxError al importar el módulo",
+        "Convierte todos los parámetros en opcionales con valor None"
+      ],
+      "correct_index": 1,
+      "explanation": "Sin @functools.wraps(fn), el objeto retornado es wrapper y carece del atributo __wrapped__, por lo que inspect.signature inspecciona (*args, **kwargs) en lugar de la función original."
+    },
+    {
+      "id": "q2",
+      "question": "Para expirar entradas de un caché TTL dentro de un decorador, ¿por qué debes usar `time.monotonic()` en vez de `time.time()`?",
+      "options": [
+        "Porque time.monotonic() devuelve fechas ISO-8601 legibles por humanos",
+        "Porque time.monotonic() es compartido entre distintas máquinas en la red",
+        "Porque time.time() puede retroceder por ajustes de reloj del sistema o NTP, corrompiendo cálculos de tiempo transcurrido",
+        "Porque time.monotonic() ejecuta el decorador en un hilo separado"
+      ],
+      "correct_index": 2,
+      "explanation": "El reloj de pared (time.time) no es monotónico y puede retroceder; time.monotonic() mide intervalos relativos garantizando que el tiempo transcurrido nunca sea negativo."
+    },
+    {
+      "id": "q3",
+      "question": "Creas herramientas dinámicas en un bucle: `funcs = [lambda q: call_tool(name, q) for name in ('sql', 'rag', 'web')]`. Al invocar `funcs[0]('hola')`, ¿qué herramienta se ejecuta realmente?",
+      "options": [
+        "'sql', porque se capturó el primer valor de la iteración",
+        "'web' en las tres funciones, debido al late binding de los closures en Python",
+        "Lanza NameError porque name muere al terminar la comprensión de lista",
+        "Se ejecutan 'sql', 'rag' y 'web' en paralelo"
+      ],
+      "correct_index": 1,
+      "explanation": "Los closures capturan la variable por referencia léxica, no por valor en el instante de creación; al terminar el loop name vale 'web'. Usar functools.partial(call_tool, name) evita el bug."
+    }
+  ]
+}

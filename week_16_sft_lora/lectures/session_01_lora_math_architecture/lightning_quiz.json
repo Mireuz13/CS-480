@@ -1,0 +1,31 @@
+{
+  "session": "session_01_lora_math_architecture",
+  "title": "Matemática de Bajo Rango: LoRA W' = W + (alpha/r)BA",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En LoRA estándar (`lab_16_01`), ¿por qué se inicializa `B = 0` y `A` aleatorio (en lugar de `B` aleatorio o ambos en cero)?",
+      "options": [
+        "Para reducir la dimensionalidad del tokenizer a la mitad",
+        "Para garantizar que en el paso 0 el adaptador agregue delta W = BA = 0 manteniendo intacto el modelo base, mientras el gradiente sobre B en el paso 1 sigue siendo no nulo gracias a Ax",
+        "Porque AdamW prohíbe matrices con elementos positivos",
+        "Para multiplicar el número de parámetros entrenables por 2"
+      ],
+      "correct_index": 1,
+      "explanation": "B=0 + A!=0 conserva idénticas salidas iniciales sin romper logits previos, mientras Ax != 0 permite que dL/dB despierte el entrenamiento inmediatamente."
+    },
+    {
+      "id": "q2",
+      "question": "¿Cuál es la principal ventaja en latencia de servir un adaptador LoRA fusionado (`W_merged = W + (alpha/r) B @ A`) cuando un mismo adaptador atiende todo el tráfico?",
+      "options": [
+        "Cero sobrecarga adicional de cómputo/capas en inferencia respecto a la capa lineal base original",
+        "Duplica automáticamente la ventana de contexto de 8k a 16k",
+        "Elimina la necesidad de usar atención causal",
+        "Convierte el modelo a int8 automáticamente"
+      ],
+      "correct_index": 0,
+      "explanation": "Como BA tiene exactamente la forma de W, pre-sumar (alpha/r)BA en W fusiona ambos caminos en una sola multiplicación matricial."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ready",
+  "session_id": "week_08_session_01",
+  "topic": "Fronteras de Seguridad en Archivos y Prevención de Path Traversal",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_054_confine_file_tools_to_workspace"
+  ],
+  "questions": [
+    {
+      "id": "w8s1_q1",
+      "question": "Con `workspace = Path('/app/work')`, evalúas `p1 = 'notes/../notes/todo.md'`, `p2 = '../work_secret/keys.env'` y `p3 = 'link_to_etc'` (symlink a `/etc/hosts`). ¿Qué ocurre al verificar `target.resolve().is_relative_to(workspace.resolve())`?",
+      "options": [
+        "Se bloquean todos porque p1 contiene '..'.",
+        "p2 pasa porque '/app/work_secret' empieza por '/app/work', y p3 pasa porque no tiene '..'.",
+        "Solo p1 se permite (resuelve dentro de `/app/work`); p2 y p3 quedan bloqueados porque su ruta física real escapa del sandbox.",
+        "Ninguna medida protege contra `../` sin usar regex."
+      ],
+      "correct_index": 2,
+      "explanation": "`.resolve()` resuelve tanto segmentos `..` como enlaces simbólicos, y `.is_relative_to()` compara segmentos de ruta completos (inmune al ataque de prefijo hermano `/app/work_secret`)."
+    },
+    {
+      "id": "w8s1_q2",
+      "question": "¿Por qué comprobar `'..' not in user_path` es insuficiente como frontera de seguridad?",
+      "options": [
+        "Porque un enlace simbólico dentro del workspace sin `'..'` ni `'/'` puede apuntar fuera del sandbox (ej. a `/etc/passwd`), y además cadenas con nombres legítimos pueden dar falsos positivos.",
+        "Porque Python no soporta el operador `in` sobre strings.",
+        "Porque `'..'` solo afecta a archivos `.json`.",
+        "Porque `os.path` ignora todos los subdirectorios."
+      ],
+      "correct_index": 0,
+      "explanation": "El filtrado textual no sigue enlaces simbólicos ni maneja normalización real del sistema de archivos; la comprobación canónica tras `.resolve()` sí verifica el destino real."
+    }
+  ]
+}

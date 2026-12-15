@@ -1,0 +1,43 @@
+{
+  "session": "session_01_mcp_jsonrpc_lifecycle",
+  "title": "Protocolo MCP: Handshake JSON-RPC, Tools y Notificaciones",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cómo debe comportarse un servidor MCP cuando recibe un mensaje JSON-RPC válido que NO contiene el campo `id` (por ejemplo `notifications/initialized`)?",
+      "options": [
+        "Responder con `id: null` y `result: {}`",
+        "Procesar la notificación internamente y NO emitir ningún frame de respuesta",
+        "Devolver error `-32600 Invalid Request` inmediatamente",
+        "Cerrar el proceso del servidor tras 100ms"
+      ],
+      "correct_index": 1,
+      "explanation": "En JSON-RPC 2.0 y MCP, todo mensaje sin campo `id` es una notificación one-way que prohíbe emitir respuesta alguna."
+    },
+    {
+      "id": "q2",
+      "question": "En un transporte MCP `stdio`, ¿por qué es crítico NO usar `print(...)` hacia `stdout` para depurar?",
+      "options": [
+        "Porque `print` bloquea el GIL por varios segundos",
+        "Porque `stdout` está reservado exclusivamente para mensajes JSON-RPC línea a línea; texto libre rompe el parser JSON del cliente",
+        "Porque Linux redirige `stdout` automáticamente hacia `/dev/null`",
+        "Porque `stderr` solo acepta enteros binarios"
+      ],
+      "correct_index": 1,
+      "explanation": "El framing `stdio` lee línea por línea de `stdout` esperando JSON-RPC válido; cualquier log debe escribirse siempre a `stderr`."
+    },
+    {
+      "id": "q3",
+      "question": "¿Para qué sirve devolver `result: {'content': [...], 'isError': true}` en `tools/call`?",
+      "options": [
+        "Para reiniciar el handshake desde cero",
+        "Para comunicar un fallo de ejecución de herramienta al modelo LLM como observación recuperable en vez de tumbar la sesión de transporte",
+        "Para deshabilitar herramientas de forma permanente",
+        "Para indicar que el mensaje era una notificación"
+      ],
+      "correct_index": 1,
+      "explanation": "`isError: true` permite al agente leer el error devuelto por la herramienta y ajustar los argumentos en su siguiente turno."
+    }
+  ]
+}

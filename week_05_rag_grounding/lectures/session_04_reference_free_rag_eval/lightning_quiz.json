@@ -1,0 +1,44 @@
+{
+  "session": "session_04_reference_free_rag_eval",
+  "title": "Evaluación de Fidelidad RAG sin Respuesta de Referencia",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En la Tríada RAG libre de referencia (`ps_126`), un usuario pregunta '¿En qué puerto escucha Redis?', el contexto recuperado solo habla de PostgreSQL (`5432`), y el modelo responde correctamente desde sus pesos 'Redis escucha en el puerto 6379'. ¿Qué puntuación de `Groundedness` (`ISSUP`) corresponde?",
+      "options": [
+        "1.0 porque 6379 es un hecho técnico verdadero en el mundo real",
+        "0.0 porque la afirmación no está respaldada por el contexto recuperado C (fuga paramétrica sin grounding)",
+        "0.5 porque ambos textos mencionan puertos TCP",
+        "No se puede evaluar sin contar primero con una respuesta dorada y_gold"
+      ],
+      "correct_index": 1,
+      "explanation": "Siguiendo el principio estricto de ISSUP (Paper 03 Tabla 11), Groundedness evalúa exclusivamente si el contexto C soporta la respuesta a, sin usar conocimiento externo; responder desde memoria paramétrica ignora C y debe marcar 0.0."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué agregar la Tríada RAG con una media aritmética simple `(ContextRelevance + Groundedness + AnswerRelevance) / 3` resulta peligroso en un gate de calidad (`ps_126`)?",
+      "options": [
+        "Porque la media aritmética siempre devuelve valores mayores a 1.0",
+        "Porque una alucinación pura (CR=1.0, AR=1.0, GR=0.0) promedia 0.67 y puede superar umbrales permisivos en lugar de ser bloqueada por Groundedness=0.0",
+        "Porque Answer Relevance nunca puede calcularse sin citas [doc_id]",
+        "Porque obliga a ejecutar BM25 dos veces por consulta"
+      ],
+      "correct_index": 1,
+      "explanation": "En evaluación sin referencia, los tres ejes son requisitos conjuntivos: si Groundedness colapsa a 0.0 (alucinación), el promedio lineal oculta la gravedad. Se requieren agregadores conservadores (media armónica, mínimo o veto por umbral de fidelidad)."
+    },
+    {
+      "id": "q3",
+      "question": "¿Cómo evalúa un juez calibrado el caso donde el contexto `C` no contiene la respuesta (`Context Relevance = 0.0`) y el pipeline de `mp04a_grounded_rag_system` responde con abstención honesta ('No tengo evidencia suficiente')?",
+      "options": [
+        "Marca Groundedness = 0.0 por no citar ningún dato numérico del contexto",
+        "Reconoce que abstenerse ante ausencia de evidencia es fiel (`Groundedness = 1.0`), diferenciándolo de una alucinación o de una abstención falsa cuando C sí tenía el dato",
+        "Asigna Answer Relevance = 1.0 aunque el dato sí estuviera explícito en el primer pasaje de C",
+        "Reemplaza la respuesta por el primer chunk de C automáticamente"
+      ],
+      "correct_index": 1,
+      "explanation": "La abstención calibrada (`ps_026` + `mp04a`) es la conducta deseada cuando falta evidencia en C: el juez sin referencia debe premiar la fidelidad de no inventar y solo penalizar la evasiva injustificada cuando C sí soporta la respuesta."
+    }
+  ]
+}

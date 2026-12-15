@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_09_session_02",
+  "topic": "Frenos de Presupuesto en Dólares y Aprobación Humana (HITL)",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_049_dollar_budget_loop_guard",
+    "ps_057_human_approval_before_delete"
+  ],
+  "questions": [
+    {
+      "id": "w9s2_q1",
+      "question": "Con `max_budget_usd = 0.050`, el Turno 1 gastó `$0.036` y la estimación pre-flight para el Turno 2 es `$0.018`. ¿Qué debe hacer el guard de ps_049?",
+      "options": [
+        "Ejecutar el Turno 2 llegando a $0.054 y detenerse después.",
+        "Bloquear el Turno 2 ANTES de llamar al modelo (`0.036 + 0.018 > 0.050`), garantizando `total_spent == $0.036 <= $0.050`.",
+        "Reducir artificialmente el precio por token a cero.",
+        "Lanzar una llamada sin herramientas."
+      ],
+      "correct_index": 1,
+      "explanation": "El control pre-flight evita exceder el límite duro de presupuesto antes de incurrir en un gasto adicional del proveedor."
+    },
+    {
+      "id": "w9s2_q2",
+      "question": "En un guard HITL (ps_057), un usuario aprobó `delete_file('tmp/old.log')`, pero en la ejecución real el agente envía `delete_file('prod/db.sqlite')`. ¿Por qué es peligroso aprobar únicamente por nombre de herramienta?",
+      "options": [
+        "Porque sin vincular la aprobación al par exacto `(tool_name, canonical_args)`, un cambio de ruta o monto burlaría la confirmación humana sobre un recurso distinto.",
+        "Porque `delete_file` nunca recibe argumentos.",
+        "Porque HITL solo aplica a operaciones de lectura.",
+        "Porque Python no puede comparar diccionarios."
+      ],
+      "correct_index": 0,
+      "explanation": "La autorización humana es específica a los parámetros críticos inspeccionados; alterar los argumentos invalida el consentimiento previo."
+    }
+  ]
+}

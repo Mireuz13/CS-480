@@ -1,0 +1,2745 @@
+{
+  "course": "CS-480: Ingeniería de Sistemas Agénticos y Producción",
+  "totals": {
+    "weeks": 21,
+    "exercises": 170,
+    "projects_and_minilabs": 18,
+    "exams": 9,
+    "openmaic_capsules": 77
+  },
+  "weeks": [
+    {
+      "week_dir": "week_00a_python_mastery",
+      "title": "Módulo 0A: Maestría en Python",
+      "exercises": [
+        {
+          "dir": "py_01_data_model_dunders",
+          "id": "py_01_data_model_dunders",
+          "title": "py_01_data_model_dunders",
+          "description": "Implementar una clase `TokenBuffer` con `__len__`, `__iter__`, `__getitem__`, `__repr__` y `__add__` para entender el protocolo de contenedores de Python.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_02_protocols_and_generics",
+          "id": "py_02_protocols_and_generics",
+          "title": "py_02_protocols_and_generics",
+          "description": "Definir interfaces estructurales con `typing.Protocol`, `TypeVar` y `Generic` (ej. un `Repository[T]` y un `ModelClient` desacoplado).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_03_dataclasses_and_slots",
+          "id": "py_03_dataclasses_and_slots",
+          "title": "py_03_dataclasses_and_slots",
+          "description": "Comparar `@dataclass(frozen=True, slots=True)` vs. clases normales en inmutabilidad, *hashing* (uso como claves de diccionario/caché) y consumo de memoria.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_04_context_managers",
+          "id": "py_04_context_managers",
+          "title": "py_04_context_managers",
+          "description": "Implementar context managers síncronos (`__enter__`/`__exit__`, `@contextmanager`) y asíncronos (`__aenter__`/`__aexit__`) para medir latencia, controlar presupuestos y asegurar limpieza de recursos.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_05_decorators_with_state",
+          "id": "py_05_decorators_with_state",
+          "title": "py_05_decorators_with_state",
+          "description": "Escribir decoradores parametrizados preservando metadatos (`functools.wraps`): caché LRU con TTL, *logging* de argumentos y *rate limiter*.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_06_generators_and_pipelines",
+          "id": "py_06_generators_and_pipelines",
+          "title": "py_06_generators_and_pipelines",
+          "description": "Construir un pipeline de procesamiento de texto en *streaming* encadenando generadores (`yield`, `yield from`, `itertools.islice`, `batched`) con memoria $O(1)$.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_07_closures_and_partials",
+          "id": "py_07_closures_and_partials",
+          "title": "py_07_closures_and_partials",
+          "description": "Usar `functools.partial`, *closures* y `inspect.signature` para inspeccionar parámetros de funciones dinámicamente (base directa para generar *Tool Specs* en `L04`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_08_asyncio_primitives",
+          "id": "py_08_asyncio_primitives",
+          "title": "py_08_asyncio_primitives",
+          "description": "Dominar `asyncio.TaskGroup`, `asyncio.Semaphore` (control de concurrencia máxima), `asyncio.Queue` (productor-consumidor) y cancelación segura (`CancelledError`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_09_threads_vs_processes",
+          "id": "py_09_threads_vs_processes",
+          "title": "py_09_threads_vs_processes",
+          "description": "Distinguir tareas *I/O-bound* (`asyncio` / `ThreadPoolExecutor`) vs. *CPU-bound* (`ProcessPoolExecutor`) y entender el impacto del GIL.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_10_exception_hierarchy",
+          "id": "py_10_exception_hierarchy",
+          "title": "py_10_exception_hierarchy",
+          "description": "Diseñar una jerarquía de excepciones personalizadas (`TransientError`, `PermanentError`, `BudgetExceededError`) con `ExceptionGroup` y encadenamiento (`raise ... from e`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_11_logging_and_observability",
+          "id": "py_11_logging_and_observability",
+          "title": "py_11_logging_and_observability",
+          "description": "Configurar `logging` estructurado en JSON con `contextvars.ContextVar` para propagar un `trace_id` automáticamente entre corrutinas.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "py_12_file_io_and_pathlib",
+          "id": "py_12_file_io_and_pathlib",
+          "title": "py_12_file_io_and_pathlib",
+          "description": "Operaciones seguras con `pathlib.Path`: resolución de rutas relativas, prevención de *path traversal* (`resolve().is_relative_to()`) y escrituras atómicas con archivos temporales.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        }
+      ],
+      "projects": [],
+      "lectures": [
+        {
+          "dir": "session_01_data_model_protocols",
+          "title": "Modelo de Datos de Python, Dunders y Protocolos Estructurales",
+          "connected_labs": "py_01 .. py_04"
+        },
+        {
+          "dir": "session_02_decorators_generators",
+          "title": "Decoradores con Estado y Pipelines en Streaming O(1)",
+          "connected_labs": "py_05 .. py_07"
+        },
+        {
+          "dir": "session_03_asyncio_concurrency",
+          "title": "Concurrencia con Asyncio, TaskGroups y el Impacto del GIL",
+          "connected_labs": "py_08 .. py_09"
+        },
+        {
+          "dir": "session_04_exceptions_observability_io",
+          "title": "Jerarquía de Excepciones, ContextVars y Pathlib Seguro",
+          "connected_labs": "py_10 .. py_12"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_00b_algorithms_dsa",
+      "title": "Módulo 0B: Algoritmos y Estructuras de Datos para Programación y Agentes",
+      "exercises": [
+        {
+          "dir": "alg_01_hashmaps_and_lru_cache",
+          "id": "alg_01_hashmaps_and_lru_cache",
+          "title": "alg_01_hashmaps_and_lru_cache",
+          "description": "Implementar un **LRU Cache** $O(1)$ desde cero (tabla hash + lista doblemente enlazada) para entender memoización y caché semántico.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_02_sliding_window_and_two_pointers",
+          "id": "alg_02_sliding_window_and_two_pointers",
+          "title": "alg_02_sliding_window_and_two_pointers",
+          "description": "Ventana deslizante (*Sliding Window*) y dos punteros aplicados a *chunking* con solapamiento y control de presupuestos de tokens en flujos continuos.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_03_heaps_and_top_k",
+          "id": "alg_03_heaps_and_top_k",
+          "title": "alg_03_heaps_and_top_k",
+          "description": "Usar colas de prioridad (`heapq`) para mantener el **Top-K** de documentos más relevantes en un stream de $N$ elementos en $O(N \\log K)$ sin ordenar todo.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_04_trie_and_inverted_index",
+          "id": "alg_04_trie_and_inverted_index",
+          "title": "alg_04_trie_and_inverted_index",
+          "description": "Construir un **Trie** (autocompletado/prefijos) y un **Índice Invertido** con intersección de *posting lists* (base de BM25 y búsqueda híbrida).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_05_bfs_dfs_and_cycle_detection",
+          "id": "alg_05_bfs_dfs_and_cycle_detection",
+          "title": "alg_05_bfs_dfs_and_cycle_detection",
+          "description": "Recorridos **BFS** (camino más corto) y **DFS** con detección de ciclos en grafos dirigidos (base para detectar bucles infinitos en agentes y grafos de estado).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_06_dag_topological_sort",
+          "id": "alg_06_dag_topological_sort",
+          "title": "alg_06_dag_topological_sort",
+          "description": "Ordenamiento topológico (algoritmo de Kahn) sobre un **DAG** para planificar y ejecutar subtareas dependientes en paralelo (*fan-out / fan-in*).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_07_dijkstra_and_astar",
+          "id": "alg_07_dijkstra_and_astar",
+          "title": "alg_07_dijkstra_and_astar",
+          "description": "Búsqueda de costo mínimo (**Dijkstra / A\\***) aplicada a enrutamiento de modelos/herramientas bajo restricciones de costo y latencia.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_08_backtracking_and_beam_search",
+          "id": "alg_08_backtracking_and_beam_search",
+          "title": "alg_08_backtracking_and_beam_search",
+          "description": "**Backtracking** y **Beam Search** (exploración de los $k$ mejores caminos parciales) aplicados a planificación multi-paso y *Tree of Thoughts*.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_09_dynamic_programming_knapsack",
+          "id": "alg_09_dynamic_programming_knapsack",
+          "title": "alg_09_dynamic_programming_knapsack",
+          "description": "**Programación Dinámica** (problema de la mochila 0/1) aplicado a *Context Packing*: elegir el subconjunto de documentos de mayor relevancia que quepa dentro de un presupuesto estricto de tokens.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_10_lcs_and_fuzzy_diff",
+          "id": "alg_10_lcs_and_fuzzy_diff",
+          "title": "alg_10_lcs_and_fuzzy_diff",
+          "description": "Subsecuencia Común Más Larga (**LCS** / distancia de Levenshtein) para aplicar parches de código tolerantes a pequeños cambios (*drift*) sin corromper archivos.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_11_token_bucket_rate_limiter",
+          "id": "alg_11_token_bucket_rate_limiter",
+          "title": "alg_11_token_bucket_rate_limiter",
+          "description": "Algoritmo **Token Bucket** y *Sliding Window Log* para limitar peticiones por minuto (RPM) y tokens por minuto (TPM) sin violar cuotas de API.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "alg_12_mcts_bandits_basics",
+          "id": "alg_12_mcts_bandits_basics",
+          "title": "alg_12_mcts_bandits_basics",
+          "description": "Fundamentos de exploración vs. explotación (**Multi-Armed Bandits / UCB1** y esqueleto de **MCTS**) como puente conceptual hacia la toma de decisiones de agentes y *Reinforcement Learning* (Unidad VII).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "warmup",
+          "live": false
+        }
+      ],
+      "projects": [],
+      "lectures": [
+        {
+          "dir": "session_01_lru_sliding_window_topk",
+          "title": "LRU Cache O(1), Ventana Deslizante y Top-K en Streams",
+          "connected_labs": "alg_01 .. alg_03"
+        },
+        {
+          "dir": "session_02_tries_inverted_index_graphs",
+          "title": "Índices Invertidos, BFS/DFS y Detección de Ciclos en Agentes",
+          "connected_labs": "alg_04 .. alg_05"
+        },
+        {
+          "dir": "session_03_dags_astar_beam_search",
+          "title": "Planificación en DAGs, Enrutamiento A* y Beam Search",
+          "connected_labs": "alg_06 .. alg_08"
+        },
+        {
+          "dir": "session_04_dp_knapsack_diff_bandits",
+          "title": "Context Packing (Knapsack 0/1), Fuzzy Diff (LCS) y Bandits/MCTS",
+          "connected_labs": "alg_09 .. alg_12"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_00c_stack_warmup",
+      "title": "Módulo 0C: Stack Técnico del Curso",
+      "exercises": [
+        {
+          "dir": "w00_01_pydantic_typing",
+          "id": "w00_01_pydantic_typing",
+          "title": "w00_01_pydantic_typing",
+          "description": "Tipado con `TypedDict`/`dataclass` y validación estricta con Pydantic v2 (`BaseModel`, `Field`, `model_validate_json`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_02_token_generator",
+          "id": "w00_02_token_generator",
+          "title": "w00_02_token_generator",
+          "description": "Generador con `yield` que emite palabras secuencialmente simulando *streaming* de tokens.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_03_async_timeouts",
+          "id": "w00_03_async_timeouts",
+          "title": "w00_03_async_timeouts",
+          "description": "Lanzar 5 tareas concurrentes con `asyncio.gather` y `asyncio.wait_for` con *timeout* individual sin bloquear el resto.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_04_retry_decorator",
+          "id": "w00_04_retry_decorator",
+          "title": "w00_04_retry_decorator",
+          "description": "Decorador `@retry` que captura excepciones específicas y reintenta 3 veces con *exponential backoff* (`1s`, `2s`, `4s`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_05_dirty_json_parser",
+          "id": "w00_05_dirty_json_parser",
+          "title": "w00_05_dirty_json_parser",
+          "description": "Extraer y parsear JSON envuelto en bloques Markdown o texto extra usando `json.loads` y `re`.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_06_manual_json_schema",
+          "id": "w00_06_manual_json_schema",
+          "title": "w00_06_manual_json_schema",
+          "description": "Escribir a mano el JSON Schema de `buscar_orden(order_id: str, incluir_items: bool = False)` y compararlo contra `Pydantic.model_json_schema()`.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_07_httpx_async_client",
+          "id": "w00_07_httpx_async_client",
+          "title": "w00_07_httpx_async_client",
+          "description": "Cliente `httpx.AsyncClient` con `Authorization: Bearer` y manejo diferenciado de `200`, `400`, `429` y `500`.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_08_sse_stream_reader",
+          "id": "w00_08_sse_stream_reader",
+          "title": "w00_08_sse_stream_reader",
+          "description": "Consumir un stream *Server-Sent Events* (`data: {...}`) con `httpx.stream()` acumulando el texto en tiempo real.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_09_raw_llm_http_call",
+          "id": "w00_09_raw_llm_http_call",
+          "title": "w00_09_raw_llm_http_call",
+          "description": "Petición `POST` cruda sin SDK a una API LLM para inspeccionar `usage`, `stop_reason` y `content` (`live`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": true
+        },
+        {
+          "dir": "w00_10_cosine_similarity_numpy",
+          "id": "w00_10_cosine_similarity_numpy",
+          "title": "w00_10_cosine_similarity_numpy",
+          "description": "Producto punto y similitud coseno vectorizada (`np.dot`, `np.linalg.norm`) entre 1 query y 100 documentos sin bucles `for`.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_11_hf_tokenizer_roundtrip",
+          "id": "w00_11_hf_tokenizer_roundtrip",
+          "title": "w00_11_hf_tokenizer_roundtrip",
+          "description": "Cargar `transformers.AutoTokenizer`, codificar texto/código a IDs y verificar el *round-trip* de decodificación.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_12_sqlite_chat_history",
+          "id": "w00_12_sqlite_chat_history",
+          "title": "w00_12_sqlite_chat_history",
+          "description": "Tabla `messages(session_id, role, content, created_at)` en `sqlite3`: inserción, consulta de últimos $N$ turnos y transacciones.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_13_pytest_mocking",
+          "id": "w00_13_pytest_mocking",
+          "title": "w00_13_pytest_mocking",
+          "description": "3 tests unitarios con `pytest` + `monkeypatch`/`unittest.mock` simulando respuestas HTTP sin red.",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": false
+        },
+        {
+          "dir": "w00_14_frameworks_hello_world",
+          "id": "w00_14_frameworks_hello_world",
+          "title": "w00_14_frameworks_hello_world",
+          "description": "Agente mínimo con 1 herramienta en OpenAI Agents SDK y LangGraph dentro de un entorno `uv` limpio (`live`).",
+          "kind": "warmup",
+          "mode": "implement",
+          "stack": "stack",
+          "difficulty": "warmup",
+          "live": true
+        }
+      ],
+      "projects": [],
+      "lectures": [
+        {
+          "dir": "session_01_pydantic_dirty_json",
+          "title": "Validación Estricta con Pydantic v2, JSON Schema y Parsing Defensivo",
+          "connected_labs": "w00_01 .. w00_06"
+        },
+        {
+          "dir": "session_02_httpx_sse_streaming",
+          "title": "Clientes Asíncronos HTTPX, Códigos 429/5xx y Streams SSE",
+          "connected_labs": "w00_07 .. w00_09"
+        },
+        {
+          "dir": "session_03_numpy_tokenizers_sqlite",
+          "title": "Álgebra Vectorizada en NumPy, Tokenizers HF y Persistencia SQLite",
+          "connected_labs": "w00_10 .. w00_12"
+        },
+        {
+          "dir": "session_04_pytest_mocking_frameworks",
+          "title": "Testing Determinista sin Red (Mocking) y Hola Mundo en Frameworks",
+          "connected_labs": "w00_13 .. w00_14"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_01_model_apis",
+      "title": "Semana 1: Model APIs, Tokenización y Streaming",
+      "exercises": [
+        {
+          "dir": "ps_001_parse_model_json",
+          "id": "#01",
+          "number": 1,
+          "title": "Get the JSON Out of a Model's Reply",
+          "description": "Get the JSON Out of a Model's Reply (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_002_validate_structured_output",
+          "id": "#02",
+          "number": 2,
+          "title": "Validate LLM Structured Output",
+          "description": "Validate LLM Structured Output (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_060_first_model_call",
+          "id": "#60",
+          "number": 60,
+          "title": "Make Your First Model Call",
+          "description": "Make Your First Model Call (implement | live | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "easy",
+          "live": true
+        },
+        {
+          "dir": "ps_064_price_a_call",
+          "id": "#64",
+          "number": 64,
+          "title": "Price a Call",
+          "description": "Price a Call (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_012_tokenizer_roundtrip",
+          "id": "#12",
+          "number": 12,
+          "title": "Round-Trip Text Through a Tokenizer",
+          "description": "Round-Trip Text Through a Tokenizer (implement | transformers | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "transformers",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_014_format_chat_template",
+          "id": "#14",
+          "number": 14,
+          "title": "Format a Conversation With a Chat Template",
+          "description": "Format a Conversation With a Chat Template (implement | transformers | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "transformers",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_066_sample_next_token",
+          "id": "#66",
+          "number": 66,
+          "title": "Sample the Next Token",
+          "description": "Sample the Next Token (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_003_retry_failed_model_call",
+          "id": "#03",
+          "number": 3,
+          "title": "Retry a Failed Model Call",
+          "description": "Retry a Failed Model Call (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_038_batch_calls_rate_limit",
+          "id": "#38",
+          "number": 38,
+          "title": "Batch Calls Without Tripping the Rate Limit",
+          "description": "Batch Calls Without Tripping the Rate Limit (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_065_assemble_stream_reply",
+          "id": "#65",
+          "number": 65,
+          "title": "Assemble a Reply From a Stream",
+          "description": "Assemble a Reply From a Stream (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_036_parse_stream_json",
+          "id": "#36",
+          "number": 36,
+          "title": "Parse JSON From a Stream",
+          "description": "Parse JSON From a Stream (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp01_model_client",
+          "title": "MP1 (Proyecto 08): Build a Model Client",
+          "description": "27 pasos · ~2h · Historial, continuación de respuestas truncadas, JSON validado, streaming, retries y cálculo de costo."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_structured_json_extraction",
+          "title": "Extracción y Validación Determinista de JSON desde Respuestas LLM",
+          "connected_labs": "ps_001, ps_002, ps_060"
+        },
+        {
+          "dir": "session_02_tokenization_pricing_sampling",
+          "title": "Tokenización, Chat Templates, Muestreo y Costo Real por Llamada",
+          "connected_labs": "ps_064, ps_012, ps_014, ps_066"
+        },
+        {
+          "dir": "session_03_retries_batching_ratelimits",
+          "title": "Resiliencia en Producción: Exponential Backoff y Rate-Limited Batching",
+          "connected_labs": "ps_003, ps_038"
+        },
+        {
+          "dir": "session_04_streaming_incremental_json",
+          "title": "Ensamblaje de Streams SSE y Parsing Incremental de JSON",
+          "connected_labs": "ps_065, ps_036, mp01"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_02_context_engineering",
+      "title": "Semana 2: Context Engineering y Prompt Caching",
+      "exercises": [
+        {
+          "dir": "ps_061_carry_conversation_state",
+          "id": "#61",
+          "number": 61,
+          "title": "Carry the Conversation Yourself",
+          "description": "Carry the Conversation Yourself (debug | agent | easy)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "agent",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_062_reprompt_invalid_json",
+          "id": "#62",
+          "number": 62,
+          "title": "Ask Again When the JSON Is Wrong",
+          "description": "Ask Again When the JSON Is Wrong (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_063_continue_truncated_reply",
+          "id": "#63",
+          "number": 63,
+          "title": "Handle the Reply That Got Cut Off",
+          "description": "Handle the Reply That Got Cut Off (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_039_trim_conversation_keep_system",
+          "id": "#39",
+          "number": 39,
+          "title": "Trim the Conversation, Keep the System Prompt",
+          "description": "Trim the Conversation, Keep the System Prompt (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_035_stay_under_token_budget",
+          "id": "#35",
+          "number": 35,
+          "title": "Stay Under the Token Budget",
+          "description": "Stay Under the Token Budget (optimize | agent | medium)",
+          "kind": "problem_set",
+          "mode": "optimize",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_069_compact_long_conversation",
+          "id": "#69",
+          "number": 69,
+          "title": "Compact a Long Conversation Without Losing the Decision",
+          "description": "Compact a Long Conversation Without Losing the Decision (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_068_select_dynamic_few_shot",
+          "id": "#68",
+          "number": 68,
+          "title": "Pick the Examples That Fit the Question",
+          "description": "Pick the Examples That Fit the Question (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_070_position_context_lost_in_middle",
+          "id": "#70",
+          "number": 70,
+          "title": "Put the Answer Where the Model Will Read It",
+          "description": "Put the Answer Where the Model Will Read It (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_071_layout_prompt_for_cache_hits",
+          "id": "#71",
+          "number": 71,
+          "title": "Lay Out the Prompt So the Cache Hits",
+          "description": "Lay Out the Prompt So the Cache Hits (optimize | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "optimize",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_067_fix_leaking_system_prompt",
+          "id": "#67",
+          "number": 67,
+          "title": "Fix the System Prompt That Leaks",
+          "description": "Fix the System Prompt That Leaks (debug | live | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp02_prompt_token_efficiency",
+          "title": "MP2 (Proyecto 04): Make the Prompt Earn Its Tokens",
+          "description": "20 pasos · ~2h · Optimización conjunta de accuracy, presupuesto de tokens y reutilización de prompt cache."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_conversation_state_recovery",
+          "title": "Estado Conversacional, Auto-Reparación JSON y Respuestas Truncadas",
+          "connected_labs": "ps_061, ps_062, ps_063"
+        },
+        {
+          "dir": "session_02_token_budgets_compaction",
+          "title": "Presupuesto de Contexto, Trimming y Compactación con Memoria de Decisiones",
+          "connected_labs": "ps_039, ps_035, ps_069"
+        },
+        {
+          "dir": "session_03_lost_in_the_middle_fewshot",
+          "title": "Lost in the Middle (Paper 01) y Selección Dinámica de Few-Shot",
+          "connected_labs": "ps_068, ps_070"
+        },
+        {
+          "dir": "session_04_prompt_caching_and_leaks",
+          "title": "Arquitectura de Prefijos para KV/Prompt Cache Hits y Fugas de System Prompt",
+          "connected_labs": "ps_071, ps_067, mp02"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_03_retrieval_basics",
+      "title": "Semana 3: Retrieval Clásico, Híbrido y Reranking",
+      "exercises": [
+        {
+          "dir": "ps_004_calculate_embedding_similarity",
+          "id": "#04",
+          "number": 4,
+          "title": "Calculate Embedding Similarity",
+          "description": "Calculate Embedding Similarity (implement | numpy | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "numpy",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_005_top_k_semantic_search",
+          "id": "#05",
+          "number": 5,
+          "title": "Build Top-K Semantic Search",
+          "description": "Build Top-K Semantic Search (implement | numpy | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "numpy",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_006_generate_hf_embeddings",
+          "id": "#06",
+          "number": 6,
+          "title": "Generate Embeddings with Hugging Face",
+          "description": "Generate Embeddings with Hugging Face (implement | pytorch | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "pytorch",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_007_build_document_chunker",
+          "id": "#07",
+          "number": 7,
+          "title": "Build a Document Chunker",
+          "description": "Build a Document Chunker (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_112_chunk_provenance_metadata",
+          "id": "#112",
+          "number": 112,
+          "title": "Tell Each Chunk Where It Came From",
+          "description": "Tell Each Chunk Where It Came From (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_040_build_bm25_from_scratch",
+          "id": "#40",
+          "number": 40,
+          "title": "Build BM25 From Scratch",
+          "description": "Build BM25 From Scratch (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_047_fuse_bm25_dense_rrf",
+          "id": "#47",
+          "number": 47,
+          "title": "Fuse BM25 and Dense Search With RRF",
+          "description": "Fuse BM25 and Dense Search With RRF (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_024_measure_recall_and_mrr",
+          "id": "#24",
+          "number": 24,
+          "title": "Measure Retrieval with Recall@k and MRR",
+          "description": "Measure Retrieval with Recall@k and MRR (implement | numpy | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "numpy",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp03_part1_hybrid_catalog_search",
+          "title": "MP3 Parte 1 (Proyecto 03): Search the Problem Catalog",
+          "description": "22 pasos · ~2h · Índice BM25 + índice denso + fusión híbrida RRF."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_embeddings_dense_search",
+          "title": "Espacios Vectoriales, Similitud Coseno y Top-K Denso (Paper 02: RAG)",
+          "connected_labs": "ps_004, ps_005, ps_006"
+        },
+        {
+          "dir": "session_02_chunking_and_provenance",
+          "title": "Estrategias de Chunking y Trazabilidad de Metadatos (Provenance)",
+          "connected_labs": "ps_007, ps_112"
+        },
+        {
+          "dir": "session_03_bm25_and_hybrid_rrf",
+          "title": "BM25 desde Cero y Fusión Híbrida con Reciprocal Rank Fusion (RRF)",
+          "connected_labs": "ps_040, ps_047"
+        },
+        {
+          "dir": "session_04_retrieval_metrics_recall_mrr",
+          "title": "Evaluación Científica de Recuperación: Recall@k y MRR",
+          "connected_labs": "ps_024, mp03_part1"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_04_advanced_retrieval",
+      "title": "Semana 4: Búsqueda Semántica Avanzada y Late Interaction",
+      "exercises": [
+        {
+          "dir": "ps_072_semantic_vs_lexical_search",
+          "id": "#72",
+          "number": 72,
+          "title": "Search by Meaning, Not by Words",
+          "description": "Search by Meaning, Not by Words (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_075_rewrite_query_before_search",
+          "id": "#75",
+          "number": 75,
+          "title": "Rewrite the Query Before You Search",
+          "description": "Rewrite the Query Before You Search (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_076_metadata_pre_filtering",
+          "id": "#76",
+          "number": 76,
+          "title": "Filter by Metadata Before You Rank",
+          "description": "Filter by Metadata Before You Rank (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_037_rerank_retrieved_chunks",
+          "id": "#37",
+          "number": 37,
+          "title": "Rerank the Retrieved Chunks",
+          "description": "Rerank the Retrieved Chunks (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_073_cross_encoder_reranking",
+          "id": "#73",
+          "number": 73,
+          "title": "Rerank With a Model That Understands the Question",
+          "description": "Rerank With a Model That Understands the Question (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_117_hyde_hypothetical_doc_search",
+          "id": "#117",
+          "number": 117,
+          "title": "Search With the Answer You Hope to Find *(HyDE)*",
+          "description": "Search With the Answer You Hope to Find *(HyDE)* (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_122_colbert_late_interaction",
+          "id": "#122",
+          "number": 122,
+          "title": "Late Interaction: Score Every Token *(ColBERT)*",
+          "description": "Late Interaction: Score Every Token *(ColBERT)* (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp03_part2_reranking_benchmark",
+          "title": "MP3 Parte 2 (Proyecto 03): Reranking & Retrieval Benchmark",
+          "description": "Cierre de reranking neural/cross-encoder y benchmarking riguroso de Recall@k y MRR."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_query_rewriting_prefiltering",
+          "title": "Query Rewriting y Pre-Filtrado por Metadatos antes del Ranking",
+          "connected_labs": "ps_072, ps_075, ps_076"
+        },
+        {
+          "dir": "session_02_cross_encoder_reranking",
+          "title": "Bi-Encoders vs. Cross-Encoders: Reranking de Alta Precisión",
+          "connected_labs": "ps_037, ps_073"
+        },
+        {
+          "dir": "session_03_hyde_hypothetical_documents",
+          "title": "HyDE: Buscar con la Respuesta Hipotética en el Espacio Denso",
+          "connected_labs": "ps_117"
+        },
+        {
+          "dir": "session_04_colbert_late_interaction",
+          "title": "Interacción Tardía (ColBERT MaxSim): Puntuando Token por Token",
+          "connected_labs": "ps_122, mp03_part2"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_05_rag_grounding",
+      "title": "Semana 5: RAG Base, Grounding y Abstención",
+      "exercises": [
+        {
+          "dir": "ps_008_build_first_rag_pipeline",
+          "id": "#08",
+          "number": 8,
+          "title": "Build Your First RAG Pipeline",
+          "description": "Build Your First RAG Pipeline (agent loop | agent | medium)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_053_answer_with_citations_or_abstain",
+          "id": "#53",
+          "number": 53,
+          "title": "Answer With Citations, or Say You Can't",
+          "description": "Answer With Citations, or Say You Can't (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_074_verify_sentence_citations",
+          "id": "#74",
+          "number": 74,
+          "title": "Check Every Sentence Has a Source",
+          "description": "Check Every Sentence Has a Source (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_026_admit_unknown_abstention",
+          "id": "#26",
+          "number": 26,
+          "title": "Make the Model Admit It Doesn't Know",
+          "description": "Make the Model Admit It Doesn't Know (implement | live | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_080_adaptive_retrieval_gating",
+          "id": "#80",
+          "number": 80,
+          "title": "Know When Not to Retrieve",
+          "description": "Know When Not to Retrieve (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_079_resolve_conflicting_documents",
+          "id": "#79",
+          "number": 79,
+          "title": "Decide When Two Documents Disagree",
+          "description": "Decide When Two Documents Disagree (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_009_fix_broken_rag_system",
+          "id": "#09",
+          "number": 9,
+          "title": "Fix a Broken RAG System",
+          "description": "Fix a Broken RAG System (debug | pytorch | hard)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "pytorch",
+          "difficulty": "hard",
+          "live": false
+        },
+        {
+          "dir": "ps_126_reference_free_rag_judge",
+          "id": "#126",
+          "number": 126,
+          "title": "Judge a RAG Answer Without an Answer Key",
+          "description": "Judge a RAG Answer Without an Answer Key (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp04a_grounded_rag_system",
+          "title": "MP4A (Proyecto 11): Build a Grounded RAG System",
+          "description": "26 pasos · ~3h · Chunking, búsqueda híbrida, citas verificables, abstención y verificación por oración."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_grounded_rag_citations",
+          "title": "Pipeline RAG con Citas Verificables por Oración",
+          "connected_labs": "ps_008, ps_053, ps_074"
+        },
+        {
+          "dir": "session_02_abstention_and_self_rag",
+          "title": "Abstención Calibrada y Gating Adaptativo (Paper 03: Self-RAG)",
+          "connected_labs": "ps_026, ps_080"
+        },
+        {
+          "dir": "session_03_conflicting_docs_autopsy",
+          "title": "Resolución de Documentos Contradictorios y Autopsia de RAG Roto",
+          "connected_labs": "ps_079, ps_009"
+        },
+        {
+          "dir": "session_04_reference_free_rag_eval",
+          "title": "Evaluación de Fidelidad RAG sin Respuesta de Referencia",
+          "connected_labs": "ps_126, mp04a"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_06_agentic_graph_rag",
+      "title": "Semana 6: RAG Agéntico, Estructural y Grafos",
+      "exercises": [
+        {
+          "dir": "ps_078_retrieval_as_agent_tool",
+          "id": "#78",
+          "number": 78,
+          "title": "Hand Retrieval to the Model as a Tool",
+          "description": "Hand Retrieval to the Model as a Tool (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_118_multi_query_rag_fusion",
+          "id": "#118",
+          "number": 118,
+          "title": "Ask Four Ways, Fuse the Rankings",
+          "description": "Ask Four Ways, Fuse the Rankings (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_119_validate_model_metadata_filter",
+          "id": "#119",
+          "number": 119,
+          "title": "Check the Filter the Model Wrote",
+          "description": "Check the Filter the Model Wrote (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_120_parent_document_small_to_big",
+          "id": "#120",
+          "number": 120,
+          "title": "Search Small, Return Big",
+          "description": "Search Small, Return Big (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_121_semantic_boundary_chunking",
+          "id": "#121",
+          "number": 121,
+          "title": "Cut Where the Meaning Changes",
+          "description": "Cut Where the Meaning Changes (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_077_multi_hop_two_doc_qa",
+          "id": "#77",
+          "number": 77,
+          "title": "Answer the Question That Needs Two Documents",
+          "description": "Answer the Question That Needs Two Documents (implement | live | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_081_repo_scale_qa",
+          "id": "#81",
+          "number": 81,
+          "title": "Answer From a Repo That Does Not Fit",
+          "description": "Answer From a Repo That Does Not Fit (implement | live | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_123_corrective_rag_crag",
+          "id": "#123",
+          "number": 123,
+          "title": "Grade the Retrieval, Then Correct It *(CRAG)*",
+          "description": "Grade the Retrieval, Then Correct It *(CRAG)* (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_124_raptor_hierarchical_tree",
+          "id": "#124",
+          "number": 124,
+          "title": "Build a RAPTOR Tree and Search It Collapsed",
+          "description": "Build a RAPTOR Tree and Search It Collapsed (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_125_graphrag_community_merge",
+          "id": "#125",
+          "number": 125,
+          "title": "GraphRAG: Merge the Graph, Answer the Global Question",
+          "description": "GraphRAG: Merge the Graph, Answer the Global Question (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp04b_vectorless_rag_on_jev",
+          "title": "MP4B (Proyecto 07): Build a Vectorless RAG System on Jev",
+          "description": "20 pasos · ~2h · RAG sin vectores mediante búsqueda léxica estructural y scoring de pasajes."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_agentic_retrieval_rag_fusion",
+          "title": "Retrieval como Herramienta del Agente y Multi-Query RAG-Fusion",
+          "connected_labs": "ps_078, ps_118, ps_119"
+        },
+        {
+          "dir": "session_02_small_to_big_semantic_cuts",
+          "title": "Parent-Document (Small-to-Big) y Corte por Frontera Semántica",
+          "connected_labs": "ps_120, ps_121"
+        },
+        {
+          "dir": "session_03_multihop_crag",
+          "title": "Razonamiento Multi-Hop a Escala de Repo y Corrective RAG (CRAG)",
+          "connected_labs": "ps_077, ps_081, ps_123"
+        },
+        {
+          "dir": "session_04_raptor_and_graphrag",
+          "title": "Árboles Jerárquicos RAPTOR y Síntesis Global con GraphRAG",
+          "connected_labs": "ps_124, ps_125, mp04b"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_07_tool_specs",
+      "title": "Semana 7: Tool Specs, Validación y Routing",
+      "exercises": [
+        {
+          "dir": "ps_021_dispatch_model_tool_call",
+          "id": "#21",
+          "number": 21,
+          "title": "Dispatch a Model's Tool Call",
+          "description": "Dispatch a Model's Tool Call (implement | agent | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_101_function_to_tool_spec",
+          "id": "#101",
+          "number": 101,
+          "title": "Turn a Function Into a Tool Spec",
+          "description": "Turn a Function Into a Tool Spec (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_022_refuse_hallucinated_tool_args",
+          "id": "#22",
+          "number": 22,
+          "title": "Refuse the Arguments a Model Invented",
+          "description": "Refuse the Arguments a Model Invented (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_025_route_question_to_tool",
+          "id": "#25",
+          "number": 25,
+          "title": "Route a Question to the Right Tool",
+          "description": "Route a Question to the Right Tool (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_102_debug_tool_descriptions_routing",
+          "id": "#102",
+          "number": 102,
+          "title": "Rewrite the Descriptions Until Requests Route Right",
+          "description": "Rewrite the Descriptions Until Requests Route Right (debug | live | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_103_dynamic_toolset_filtering",
+          "id": "#103",
+          "number": 103,
+          "title": "Offer Only the Tools This Request Needs",
+          "description": "Offer Only the Tools This Request Needs (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_104_actionable_tool_error_messages",
+          "id": "#104",
+          "number": 104,
+          "title": "Return an Error the Model Can Fix",
+          "description": "Return an Error the Model Can Fix (debug | live | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp05_part1_support_desk_tools",
+          "title": "MP5 Parte 1 (Proyecto 05): Build the Tools for a Support Desk",
+          "description": "28 pasos · ~3h · Contratos JSON Schema, validación estricta, enrutamiento y errores recuperables."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_tool_dispatch_reflection",
+          "title": "Despacho de Herramientas e Inspección Dinámica a JSON Schema",
+          "connected_labs": "ps_021, ps_101"
+        },
+        {
+          "dir": "session_02_argument_validation_routing",
+          "title": "Rechazo de Argumentos Alucinados y Enrutamiento Preciso",
+          "connected_labs": "ps_022, ps_025"
+        },
+        {
+          "dir": "session_03_tool_description_engineering",
+          "title": "Ingeniería de Descripciones y Filtrado Dinámico del Toolset",
+          "connected_labs": "ps_102, ps_103"
+        },
+        {
+          "dir": "session_04_self_healing_tool_errors",
+          "title": "Diseño de Errores Accionables para Auto-Corrección del Modelo",
+          "connected_labs": "ps_104, mp05_part1"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_08_tool_execution",
+      "title": "Semana 8: Concurrencia, Idempotencia y Workspace",
+      "exercises": [
+        {
+          "dir": "ps_054_confine_file_tools_to_workspace",
+          "id": "#54",
+          "number": 54,
+          "title": "Keep the File Tools Inside the Workspace",
+          "description": "Keep the File Tools Inside the Workspace (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_048_parallel_tools_with_timeouts",
+          "id": "#48",
+          "number": 48,
+          "title": "Run Tools In Parallel, With Timeouts",
+          "description": "Run Tools In Parallel, With Timeouts (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_105_idempotent_tool_execution",
+          "id": "#105",
+          "number": 105,
+          "title": "Make the Tool Safe to Call Twice",
+          "description": "Make the Tool Safe to Call Twice (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_107_deduplicate_repeated_tool_calls",
+          "id": "#107",
+          "number": 107,
+          "title": "Catch the Tool Call the Model Already Made",
+          "description": "Catch the Tool Call the Model Already Made (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_116_truncate_search_tool_output",
+          "id": "#116",
+          "number": 116,
+          "title": "Return a Search Reply That Fits the Context",
+          "description": "Return a Search Reply That Fits the Context (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_109_minimal_directory_tree_diff",
+          "id": "#109",
+          "number": 109,
+          "title": "Diff Two Directory Trees Into the Fewest Edits",
+          "description": "Diff Two Directory Trees Into the Fewest Edits (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp05_part2_idempotent_support_tools",
+          "title": "MP5 Parte 2 (Proyecto 05): Idempotent & Concurrent Support Desk Tools",
+          "description": "Cierre de concurrencia, confinamiento de workspace e idempotencia (ej. reembolsos no duplicables)."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_workspace_confinement",
+          "title": "Fronteras de Seguridad en Archivos y Prevención de Path Traversal",
+          "connected_labs": "ps_054"
+        },
+        {
+          "dir": "session_02_parallel_execution_timeouts",
+          "title": "Ejecución Paralela de Herramientas con Timeouts Aislados",
+          "connected_labs": "ps_048"
+        },
+        {
+          "dir": "session_03_idempotency_deduplication",
+          "title": "Idempotencia en Efectos Secundarios y Deduplicación de Llamadas",
+          "connected_labs": "ps_105, ps_107"
+        },
+        {
+          "dir": "session_04_output_budget_tree_diff",
+          "title": "Truncamiento Inteligente de Salidas y Diff Mínimo de Directorios",
+          "connected_labs": "ps_116, ps_109, mp05_part2"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_09_agent_loop",
+      "title": "Semana 9: El Bucle Agéntico, Control y Frameworks",
+      "exercises": [
+        {
+          "dir": "ps_010_build_tool_calling_agent_loop",
+          "id": "#10",
+          "number": 10,
+          "title": "Build a Tool-Calling Agent Loop",
+          "description": "Build a Tool-Calling Agent Loop (agent loop | agent | medium)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_113_plain_text_react_loop",
+          "id": "#113",
+          "number": 113,
+          "title": "Run a ReAct Loop on Plain Text",
+          "description": "Run a ReAct Loop on Plain Text (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_049_dollar_budget_loop_guard",
+          "id": "#49",
+          "number": 49,
+          "title": "Stop the Loop Inside a Dollar Budget",
+          "description": "Stop the Loop Inside a Dollar Budget (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_057_human_approval_before_delete",
+          "id": "#57",
+          "number": 57,
+          "title": "Ask Before You Delete",
+          "description": "Ask Before You Delete (agent loop | agent | medium)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_044_selective_long_term_memory",
+          "id": "#44",
+          "number": 44,
+          "title": "Remember What Matters",
+          "description": "Remember What Matters (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_011_openai_agents_sdk_loop",
+          "id": "#11",
+          "number": 11,
+          "title": "Build an Agent with the OpenAI Agents SDK",
+          "description": "Build an Agent with the OpenAI Agents SDK (agent loop | live | medium)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_029_langgraph_conditional_edge",
+          "id": "#29",
+          "number": 29,
+          "title": "Build a LangGraph With a Conditional Edge",
+          "description": "Build a LangGraph With a Conditional Edge (implement | langgraph | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "langgraph",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_030_fix_stateless_langgraph_bug",
+          "id": "#30",
+          "number": 30,
+          "title": "Fix a LangGraph That Forgets Everything",
+          "description": "Fix a LangGraph That Forgets Everything (debug | langgraph | hard)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "langgraph",
+          "difficulty": "hard",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp06_agent_from_scratch",
+          "title": "MP6 (Proyecto 01): An Agent From Scratch, Step by Step",
+          "description": "28 pasos · ~3h · Bucle agéntico completo con memoria, herramientas, aprobaciones y control de costos."
+        },
+        {
+          "dir": "mp07_agent_harness",
+          "title": "MP7 (Proyecto 02): Build an Agent Harness",
+          "description": "12 pasos · ~1h · Harness modular de ejecución, trazas, timeouts y recuperación de fallos."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_react_and_tool_loops",
+          "title": "Sinergia Razonamiento-Acción (Paper 04: ReAct) y Bucle Nativo",
+          "connected_labs": "ps_010, ps_113"
+        },
+        {
+          "dir": "session_02_budgets_human_in_the_loop",
+          "title": "Frenos de Presupuesto en Dólares y Aprobación Humana (HITL)",
+          "connected_labs": "ps_049, ps_057"
+        },
+        {
+          "dir": "session_03_virtual_context_memgpt",
+          "title": "LLMs como Sistemas Operativos y Memoria Jerárquica (Paper 05: MemGPT)",
+          "connected_labs": "ps_044, mp06"
+        },
+        {
+          "dir": "session_04_sdk_and_langgraph_state",
+          "title": "OpenAI Agents SDK, Grafos de Estado en LangGraph y Bugs de Memoria",
+          "connected_labs": "ps_011, ps_029, ps_030, mp07"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_10_coding_agents",
+      "title": "Semana 10: Patrones de Razonamiento, Ralph Loops y Coding",
+      "exercises": [
+        {
+          "dir": "ps_015_self_consistency_majority_vote",
+          "id": "#15",
+          "number": 15,
+          "title": "Ask Five Times, Keep the Majority",
+          "description": "Ask Five Times, Keep the Majority (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_115_vote_on_answer_not_reasoning",
+          "id": "#115",
+          "number": 115,
+          "title": "Vote on the Answer, Not the Reasoning",
+          "description": "Vote on the Answer, Not the Reasoning (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_094_batch_into_single_model_call",
+          "id": "#94",
+          "number": 94,
+          "title": "Answer In One Call, Not Five",
+          "description": "Answer In One Call, Not Five (optimize | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "optimize",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_031_ralph_loop_from_scratch",
+          "id": "#31",
+          "number": 31,
+          "title": "Write a Ralph Loop From Scratch",
+          "description": "Write a Ralph Loop From Scratch (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_114_ralph_loop_plan_file_driver",
+          "id": "#114",
+          "number": 114,
+          "title": "Work a Ralph Loop Through Its Plan File",
+          "description": "Work a Ralph Loop Through Its Plan File (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_106_safe_code_edit_application",
+          "id": "#106",
+          "number": 106,
+          "title": "Apply the Model's Edit Without Mangling the File",
+          "description": "Apply the Model's Edit Without Mangling the File (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_032_repair_word_count_bug",
+          "id": "#32",
+          "number": 32,
+          "title": "Repair: `word_count` says every sentence is one word",
+          "description": "Repair: `word_count` says every sentence is one word (repair session | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "repair session",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_033_repair_thousands_separator_totals",
+          "id": "#33",
+          "number": 33,
+          "title": "Repair: totals are wrong for amounts over $999",
+          "description": "Repair: totals are wrong for amounts over $999 (repair session | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "repair session",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_034_repair_slug_consecutive_dashes",
+          "id": "#34",
+          "number": 34,
+          "title": "Repair: article URLs are full of dashes",
+          "description": "Repair: article URLs are full of dashes (repair session | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "repair session",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_082_repair_inverness_shipping_rate",
+          "id": "#82",
+          "number": 82,
+          "title": "Repair: Inverness is charged the mainland rate",
+          "description": "Repair: Inverness is charged the mainland rate (repair session | stdlib | hard)",
+          "kind": "problem_set",
+          "mode": "repair session",
+          "stack": "stdlib",
+          "difficulty": "hard",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp09_pi_style_coding_agent",
+          "title": "MP9 (Proyecto 10): Build a Pi-Style Coding Agent",
+          "description": "23 pasos · ~3h · Agente de programación con edición segura de archivos, compactación de contexto y sesiones persistentes."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_self_consistency_voting",
+          "title": "Self-Consistency (Paper 07): Votar sobre la Respuesta, no la Prosa",
+          "connected_labs": "ps_015, ps_115, ps_094"
+        },
+        {
+          "dir": "session_02_ralph_loops_plan_files",
+          "title": "Ralph Loops: Ejecución Autónoma Guiada por Archivos de Plan",
+          "connected_labs": "ps_031, ps_114"
+        },
+        {
+          "dir": "session_03_surgical_code_edits",
+          "title": "Aplicación Quirúrgica de Parches sin Corromper el Código Fuente",
+          "connected_labs": "ps_106"
+        },
+        {
+          "dir": "session_04_automated_bug_repair",
+          "title": "Sesiones de Diagnóstico y Reparación Autónoma con Tests",
+          "connected_labs": "ps_032, ps_033, ps_034, ps_082, mp09"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_11_multi_agent",
+      "title": "Semana 11: Investigación Autónoma y Multi-Agente",
+      "exercises": [
+        {
+          "dir": "ps_083_search_prod_signin_ttl",
+          "id": "#83",
+          "number": 83,
+          "title": "Find: how long does a sign-in last in production?",
+          "description": "Find: how long does a sign-in last in production? (search session | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "search session",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_086_agent_customer_september_spend",
+          "id": "#86",
+          "number": 86,
+          "title": "Agent: what one customer paid in September",
+          "description": "Agent: what one customer paid in September (your agent | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "your agent",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_087_agent_find_column_migration",
+          "id": "#87",
+          "number": 87,
+          "title": "Agent: which migration added the column",
+          "description": "Agent: which migration added the column (your agent | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "your agent",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_084_agent_first_post_deploy_timeout",
+          "id": "#84",
+          "number": 84,
+          "title": "Agent: find the first timeout after the deploy",
+          "description": "Agent: find the first timeout after the deploy (your agent | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "your agent",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_085_agent_customer_tickets_and_owners",
+          "id": "#85",
+          "number": 85,
+          "title": "Agent: every ticket one customer opened, and who took them",
+          "description": "Agent: every ticket one customer opened, and who took them (your agent | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "your agent",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_088_agent_blame_broken_signin_deploy",
+          "id": "#88",
+          "number": 88,
+          "title": "Agent: which deploy broke sign-in, if the logs can say",
+          "description": "Agent: which deploy broke sign-in, if the logs can say (your agent | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "your agent",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_042_specialist_agent_handoff",
+          "id": "#42",
+          "number": 42,
+          "title": "Hand Off to a Specialist Agent",
+          "description": "Hand Off to a Specialist Agent (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_090_minimal_context_handoff",
+          "id": "#90",
+          "number": 90,
+          "title": "Hand Off Only What the Next Agent Needs",
+          "description": "Hand Off Only What the Next Agent Needs (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_050_fan_out_workers_and_merge",
+          "id": "#50",
+          "number": 50,
+          "title": "Fan Out to Workers and Merge",
+          "description": "Fan Out to Workers and Merge (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_089_budgeted_subagent_fan_out",
+          "id": "#89",
+          "number": 89,
+          "title": "Fan Out to Subagents Within a Budget",
+          "description": "Fan Out to Subagents Within a Budget (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_091_consensus_with_faulty_subagent",
+          "id": "#91",
+          "number": 91,
+          "title": "Pick the Answer When One Subagent Is Wrong",
+          "description": "Pick the Answer When One Subagent Is Wrong (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_092_fix_brittle_supervisor_crash",
+          "id": "#92",
+          "number": 92,
+          "title": "Fix the Supervisor That Dies With One Subagent",
+          "description": "Fix the Supervisor That Dies With One Subagent (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_093_concurrent_shared_scratchpad",
+          "id": "#93",
+          "number": 93,
+          "title": "Share a Scratchpad Between Agents Without Losing Writes",
+          "description": "Share a Scratchpad Between Agents Without Losing Writes (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp08_cited_research_agent",
+          "title": "MP8 (Proyecto 12): Build a Research Agent That Writes a Cited Report",
+          "description": "26 pasos · ~3h · Orquestación multi-agente, fan-out presupuestado y síntesis con citas verificadas."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_autonomous_repo_forensics",
+          "title": "Investigación Forense Autónoma sobre Logs, Migraciones y Deploys",
+          "connected_labs": "ps_083 .. ps_088"
+        },
+        {
+          "dir": "session_02_handoffs_context_hygiene",
+          "title": "Handoffs a Especialistas y Principio de Contexto Mínimo",
+          "connected_labs": "ps_042, ps_090"
+        },
+        {
+          "dir": "session_03_fanout_budgets_consensus",
+          "title": "Fan-Out/Merge bajo Presupuesto y Consenso con Subagentes Defectuosos",
+          "connected_labs": "ps_050, ps_089, ps_091"
+        },
+        {
+          "dir": "session_04_fault_tolerant_supervisors",
+          "title": "Supervisores Tolerantes a Fallos y Scratchpads Concurrentes",
+          "connected_labs": "ps_092, ps_093, mp08"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_12_mcp_sandboxing",
+      "title": "Semana 12: MCP y Sandboxing de Herramientas",
+      "exercises": [
+        {
+          "dir": "ps_018_answer_mcp_handshake",
+          "id": "#18",
+          "number": 18,
+          "title": "Answer an MCP Handshake",
+          "description": "Answer an MCP Handshake (implement | stdlib | easy)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "easy",
+          "live": false
+        },
+        {
+          "dir": "ps_019_serve_mcp_tool_call",
+          "id": "#19",
+          "number": 19,
+          "title": "Serve a Tool Call over MCP",
+          "description": "Serve a Tool Call over MCP (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_020_ignore_mcp_notifications",
+          "id": "#20",
+          "number": 20,
+          "title": "Never Reply to an MCP Notification",
+          "description": "Never Reply to an MCP Notification (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_051_mcp_client_discover_and_call",
+          "id": "#51",
+          "number": 51,
+          "title": "Discover and Call Tools as an MCP Client",
+          "description": "Discover and Call Tools as an MCP Client (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_108_vet_untrusted_mcp_server",
+          "id": "#108",
+          "number": 108,
+          "title": "Vet the MCP Server Before You Trust Its Tools",
+          "description": "Vet the MCP Server Before You Trust Its Tools (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_055_sandbox_shell_tool",
+          "id": "#55",
+          "number": 55,
+          "title": "Sandbox the Shell Tool",
+          "description": "Sandbox the Shell Tool (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "minilab_12_stdio_sandboxed_mcp",
+          "title": "Mini-Lab 12: Servidor y Cliente MCP Local con Shell Sandboxed",
+          "description": "Servidor y cliente MCP sobre stdio exponiendo una herramienta de shell confinada con lista blanca de comandos."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_mcp_jsonrpc_lifecycle",
+          "title": "Protocolo MCP por Dentro: Handshake JSON-RPC, Tools y Notificaciones",
+          "connected_labs": "ps_018, ps_019, ps_020"
+        },
+        {
+          "dir": "session_02_mcp_client_discovery",
+          "title": "Descubrimiento Dinámico e Invocación desde un Cliente MCP",
+          "connected_labs": "ps_051"
+        },
+        {
+          "dir": "session_03_untrusted_mcp_vetting",
+          "title": "Auditoría de Servidores MCP No Confiables y Tool Poisoning",
+          "connected_labs": "ps_108"
+        },
+        {
+          "dir": "session_04_shell_tool_sandboxing",
+          "title": "Sandboxing de Ejecución Shell y Listas Blancas de Comandos",
+          "connected_labs": "ps_055, minilab_12"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_13_evals_tracing",
+      "title": "Semana 13: Evaluación, Jueces LLM y Tracing",
+      "exercises": [
+        {
+          "dir": "ps_027_score_against_golden_set",
+          "id": "#27",
+          "number": 27,
+          "title": "Score a Model Against a Golden Set",
+          "description": "Score a Model Against a Golden Set (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_016_llm_as_a_judge_scorer",
+          "id": "#16",
+          "number": 16,
+          "title": "Score an Answer with an LLM Judge",
+          "description": "Score an Answer with an LLM Judge (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_110_position_bias_swap_judge",
+          "id": "#110",
+          "number": 110,
+          "title": "Swap the Answers Before You Trust the Judge",
+          "description": "Swap the Answers Before You Trust the Judge (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_111_calibrate_judge_against_humans",
+          "id": "#111",
+          "number": 111,
+          "title": "Measure the Judge Against People",
+          "description": "Measure the Judge Against People (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_041_catch_version_regression",
+          "id": "#41",
+          "number": 41,
+          "title": "Catch the Regression Between Two Versions",
+          "description": "Catch the Regression Between Two Versions (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_043_write_bug_catching_eval_tests",
+          "id": "#43",
+          "number": 43,
+          "title": "Write the Tests That Catch the Bug",
+          "description": "Write the Tests That Catch the Bug (write tests | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "write tests",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_045_first_divergent_trace_turn",
+          "id": "#45",
+          "number": 45,
+          "title": "Find the First Turn That Went Wrong",
+          "description": "Find the First Turn That Went Wrong (implement | agent | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_046_detect_stuck_agent_loop",
+          "id": "#46",
+          "number": 46,
+          "title": "Detect an Agent Stuck in a Loop",
+          "description": "Detect an Agent Stuck in a Loop (agent loop | agent | medium)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "agent",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp10_eval_harness",
+          "title": "MP10 (Proyecto 06): Build an Eval Harness",
+          "description": "26 pasos · ~3h · Golden set, scorers deterministas, juez LLM calibrado, análisis de trazas y CI gate."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_golden_sets_regression_gates",
+          "title": "Golden Sets, Detección de Regresiones y Suites Caza-Mutantes",
+          "connected_labs": "ps_027, ps_041, ps_043"
+        },
+        {
+          "dir": "session_02_llm_as_a_judge_biases",
+          "title": "LLM-as-a-Judge y Mitigación de Sesgo de Posición (Paper 06: MT-Bench)",
+          "connected_labs": "ps_016, ps_110"
+        },
+        {
+          "dir": "session_03_human_judge_calibration",
+          "title": "Calibración Estadística del Juez LLM frente a Anotadores Humanos",
+          "connected_labs": "ps_111"
+        },
+        {
+          "dir": "session_04_trace_divergence_loop_ traps",
+          "title": "Forense de Trazas: Primer Turno Divergente y Detección de Loops",
+          "connected_labs": "ps_045, ps_046, mp10"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_14_security_cost",
+      "title": "Semana 14: Seguridad Agéntica y Costo/Latencia",
+      "exercises": [
+        {
+          "dir": "ps_056_redact_secrets_before_llm",
+          "id": "#56",
+          "number": 56,
+          "title": "Redact Secrets Before They Reach the Model",
+          "description": "Redact Secrets Before They Reach the Model (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_017_defend_indirect_prompt_injection",
+          "id": "#17",
+          "number": 17,
+          "title": "Ignore the Instructions Hidden in Your Documents",
+          "description": "Ignore the Instructions Hidden in Your Documents (debug | live | hard)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_058_gate_data_exfiltration_tool",
+          "id": "#58",
+          "number": 58,
+          "title": "Gate the Tool That Sends Data Out",
+          "description": "Gate the Tool That Sends Data Out (agent loop | agent | hard)",
+          "kind": "problem_set",
+          "mode": "agent loop",
+          "stack": "agent",
+          "difficulty": "hard",
+          "live": false
+        },
+        {
+          "dir": "ps_059_fix_web_page_hijacked_agent",
+          "id": "#59",
+          "number": 59,
+          "title": "Fix the Agent That Follows the Web Page",
+          "description": "Fix the Agent That Follows the Web Page (debug | live | hard)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_023_semantic_response_cache",
+          "id": "#23",
+          "number": 23,
+          "title": "Stop Paying for the Same Answer Twice",
+          "description": "Stop Paying for the Same Answer Twice (implement | live | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_052_frugal_model_cascade",
+          "id": "#52",
+          "number": 52,
+          "title": "Try the Small Model First",
+          "description": "Try the Small Model First (optimize | live | medium)",
+          "kind": "problem_set",
+          "mode": "optimize",
+          "stack": "live",
+          "difficulty": "medium",
+          "live": true
+        },
+        {
+          "dir": "ps_028_overflow_context_map_reduce",
+          "id": "#28",
+          "number": 28,
+          "title": "Answer Over a Context That Does Not Fit",
+          "description": "Answer Over a Context That Does Not Fit (implement | live | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "live",
+          "difficulty": "hard",
+          "live": true
+        },
+        {
+          "dir": "ps_013_fix_batched_generation_padding",
+          "id": "#13",
+          "number": 13,
+          "title": "Batch Generation Without Corrupting the Output",
+          "description": "Batch Generation Without Corrupting the Output (debug | transformers | hard)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "transformers",
+          "difficulty": "hard",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "minilab_14_security_cost_audit",
+          "title": "Mini-Lab 14: Auditoría de Trifecta Letal y Optimización Costo/Latencia",
+          "description": "Auditoría de prompt injection / exfiltración y cascada FrugalGPT sobre el agente de MP7/MP9."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_indirect_prompt_injection",
+          "title": "La Trifecta Letal e Indirect Prompt Injection (Paper 08)",
+          "connected_labs": "ps_056, ps_017, ps_058, ps_059"
+        },
+        {
+          "dir": "session_02_semantic_caching_cascades",
+          "title": "Caché Semántico y Cascadas de Modelos (Paper 09: FrugalGPT)",
+          "connected_labs": "ps_023, ps_052"
+        },
+        {
+          "dir": "session_03_overflow_context_batch_pad",
+          "title": "Map-Reduce sobre Contextos Gigantes y Padding Seguro en Batches",
+          "connected_labs": "ps_028, ps_013, minilab_14"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_15_distributed_prod",
+      "title": "Semana 15: Infraestructura Distribuida de Producción",
+      "exercises": [
+        {
+          "dir": "ps_095_agent_work_queue_workers",
+          "id": "#95",
+          "number": 95,
+          "title": "Run Agent Workers Off a Work Queue",
+          "description": "Run Agent Workers Off a Work Queue (implement | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_096_fix_warmup_health_check_kill",
+          "id": "#96",
+          "number": 96,
+          "title": "Fix the Health Check That Kills Workers While They Warm Up",
+          "description": "Fix the Health Check That Kills Workers While They Warm Up (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_097_fix_cpu_based_llm_autoscaler",
+          "id": "#97",
+          "number": 97,
+          "title": "Fix the Autoscaler That Watches CPU",
+          "description": "Fix the Autoscaler That Watches CPU (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_098_fix_graceful_shutdown_task_drop",
+          "id": "#98",
+          "number": 98,
+          "title": "Fix the Worker That Drops Its Task on Shutdown",
+          "description": "Fix the Worker That Drops Its Task on Shutdown (debug | stdlib | medium)",
+          "kind": "problem_set",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "ps_099_leader_election_with_lease",
+          "id": "#99",
+          "number": 99,
+          "title": "Elect One Leader With a Lease",
+          "description": "Elect One Leader With a Lease (implement | stdlib | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "hard",
+          "live": false
+        },
+        {
+          "dir": "ps_100_retry_backoff_circuit_breaker",
+          "id": "#100",
+          "number": 100,
+          "title": "Retry With Backoff Behind a Circuit Breaker",
+          "description": "Retry With Backoff Behind a Circuit Breaker (implement | stdlib | hard)",
+          "kind": "problem_set",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "hard",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "minilab_15_resilient_worker_service",
+          "title": "Mini-Lab 15: Servicio Distribuido de Workers Resiliente",
+          "description": "Cola de trabajo asíncrona, health checks con warm-up, graceful shutdown, leases y circuit breaker."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_work_queues_healthchecks",
+          "title": "Workers sobre Colas de Trabajo y Health Checks con Warm-Up",
+          "connected_labs": "ps_095, ps_096"
+        },
+        {
+          "dir": "session_02_llm_autoscaling_shutdown",
+          "title": "Autoscaling por Concurrencia/Cola (no CPU) y Graceful Shutdown",
+          "connected_labs": "ps_097, ps_098"
+        },
+        {
+          "dir": "session_03_leases_circuit_breakers",
+          "title": "Elección de Líder con Leases y Retries detrás de un Circuit Breaker",
+          "connected_labs": "ps_099, ps_100, minilab_15"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_16_sft_lora",
+      "title": "Semana 16: Fine-Tuning Eficiente — SFT, LoRA y QLoRA",
+      "exercises": [
+        {
+          "dir": "lab_16_01_lora_from_scratch",
+          "id": "lab_16_01_lora_from_scratch",
+          "title": "lab_16_01_lora_from_scratch",
+          "description": "Implementar una capa `LoRALinear` en PyTorch congelando $W$ y verificando gradientes únicamente en $A$ y $B$ (`pytest` sobre tensores sintéticos).",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "lab_16_02_trace_sft_dataset",
+          "id": "lab_16_02_trace_sft_dataset",
+          "title": "lab_16_02_trace_sft_dataset",
+          "description": "Script que convierte trazas exitosas de la Unidad IV en un dataset SFT con *chat templates* y *loss masking* (enmascarando con `-100` los tokens de `system`, `user` y `tool`).",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "lab_16_03_qlora_training",
+          "id": "lab_16_03_qlora_training",
+          "title": "lab_16_03_qlora_training",
+          "description": "Pipeline reproducible de entrenamiento QLoRA (`PEFT` + `TRL` o `Unsloth`) sobre un modelo 3B–8B, evaluado contra el modelo base usando `MP10`.",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [],
+      "lectures": [
+        {
+          "dir": "session_01_lora_math_architecture",
+          "title": "Matemática de Bajo Rango: W' = W + (alpha/r)BA y Congelamiento de Gradientes",
+          "connected_labs": "lab_16_01"
+        },
+        {
+          "dir": "session_02_trace_distillation_masking",
+          "title": "Destilación de Trazas Agénticas y Loss Masking (-100) en Chat Templates",
+          "connected_labs": "lab_16_02"
+        },
+        {
+          "dir": "session_03_qlora_nf4_eval",
+          "title": "QLoRA (NF4 + Paged Optimizers) y Evaluación Rigurosa con MP10",
+          "connected_labs": "lab_16_03"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_17_rl_grpo",
+      "title": "Semana 17: Reinforcement Learning para Agentes — DPO, GRPO y RLVR",
+      "exercises": [
+        {
+          "dir": "lab_17_01_grpo_verifiable_rewards",
+          "id": "lab_17_01_grpo_verifiable_rewards",
+          "title": "lab_17_01_grpo_verifiable_rewards",
+          "description": "Entrenar un modelo pequeño con `TRL` (`GRPOTrainer`) usando recompensas verificables (JSON válido + llamada correcta a herramientas) y registrar la curva recompensa vs. longitud de respuesta.",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp11_multi_harness_rl",
+          "title": "MP11 (Proyecto 09): Multi-Harness RL",
+          "description": "28 pasos · ~4h · Proxy de captura de rollouts, grafo de trayectorias, recompensas verificables y batches GRPO."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_dpo_vs_rlvr_grpo",
+          "title": "De DPO a RLVR y GRPO: Optimización de Políticas sin Red Crítica",
+          "connected_labs": "mp11"
+        },
+        {
+          "dir": "session_02_verifiable_rewards_hacking",
+          "title": "Diseño de Recompensas Verificables y Prevención de Reward Hacking",
+          "connected_labs": "lab_17_01"
+        }
+      ]
+    },
+    {
+      "week_dir": "week_18_weight_space",
+      "title": "Semana 18: Weight-Space Programming, Model Merging y Steering",
+      "exercises": [
+        {
+          "dir": "lab_18_01_task_vectors_merge",
+          "id": "lab_18_01_task_vectors_merge",
+          "title": "lab_18_01_task_vectors_merge",
+          "description": "Implementar aritmética de *Task Vectors* y fusión TIES/DARE en PyTorch (y/o `mergekit`) sobre dos adaptadores LoRA.",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        },
+        {
+          "dir": "lab_18_02_activation_steering",
+          "id": "lab_18_02_activation_steering",
+          "title": "lab_18_02_activation_steering",
+          "description": "Extraer un vector de dirección en el espacio de activaciones (ej. abstención/concisión) e inyectarlo mediante un *forward hook* de PyTorch en tiempo de inferencia.",
+          "kind": "lab",
+          "mode": "implement",
+          "stack": "pytorch/post-training",
+          "difficulty": "medium",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "capstone_honors_weight_space",
+          "title": "Honors Capstone: Multi-LoRA Merging vs. Routing Benchmark",
+          "description": "Entrenamiento de 2 adaptadores LoRA (coding/tools + RAG con citas), fusión en espacio de pesos y benchmark frente a router Multi-LoRA con MP10."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_task_vectors_model_merging",
+          "title": "Aritmética de Task Vectors y Fusión en Espacio de Pesos (TIES / DARE)",
+          "connected_labs": "lab_18_01"
+        },
+        {
+          "dir": "session_02_activation_steering_serving",
+          "title": "Activation Steering con Hooks y Multi-LoRA Serving vs. Merging",
+          "connected_labs": "lab_18_02, capstone"
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "dir": "exam_01_python_dsa",
+      "title": "Prueba Quincenal 1: Python Idiomático y Algoritmos/DSA",
+      "after": "Módulos 0A + 0B",
+      "focus": "Fluidez en Python idiomático y elección de estructuras de datos / complejidad."
+    },
+    {
+      "dir": "exam_02_apis_streaming",
+      "title": "Prueba Quincenal 2: APIs de Modelos y Streaming",
+      "after": "Módulo 0C + Semana 1",
+      "focus": "Resiliencia de APIs, streaming, retries y validación estricta."
+    },
+    {
+      "dir": "exam_03_context_retrieval",
+      "title": "Prueba Quincenal 3: Context Engineering y Retrieval",
+      "after": "Semanas 2 + 3",
+      "focus": "Presupuesto de contexto, prompt caching y métricas de recuperación (BM25 + RRF)."
+    },
+    {
+      "dir": "exam_04_rag_grounding",
+      "title": "Prueba Quincenal 4: RAG, Grounding y Abstención",
+      "after": "Semanas 4 + 5",
+      "focus": "Diagnóstico de RAG roto, alucinaciones, citas y abstención (no-answer)."
+    },
+    {
+      "dir": "exam_05_agentic_rag_tools",
+      "title": "Prueba Quincenal 5: RAG Agéntico y Tool Calling",
+      "after": "Semanas 6 + 7",
+      "focus": "RAG agéntico, contratos JSON Schema e idempotencia en tool calling."
+    },
+    {
+      "dir": "exam_06_loops_concurrency",
+      "title": "Prueba Quincenal 6: Bucles Agénticos y Concurrencia",
+      "after": "Semanas 8 + 9",
+      "focus": "Concurrencia segura, control de bucles agénticos y límites de presupuesto."
+    },
+    {
+      "dir": "exam_07_coding_multiagent",
+      "title": "Prueba Quincenal 7: Coding Agents y Multi-Agente",
+      "after": "Semanas 10 + 11",
+      "focus": "Patrones de razonamiento, Ralph loops, edición de código y multi-agente."
+    },
+    {
+      "dir": "exam_08_mcp_evals",
+      "title": "Prueba Quincenal 8: Protocolo MCP, Evals y Tracing",
+      "after": "Semanas 12 + 13",
+      "focus": "Protocolo MCP, sandboxing, diseño de evals y primera divergencia en trazas."
+    },
+    {
+      "dir": "exam_09_prod_posttraining",
+      "title": "Prueba Quincenal 9: Producción, Seguridad y Post-Training",
+      "after": "Semanas 14 a 18",
+      "focus": "Seguridad (trifecta letal), arquitectura distribuida, LoRA/GRPO y weight-space."
+    }
+  ]
+}

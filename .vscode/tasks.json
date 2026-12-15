@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CS-480: Setup Environment (uv sync)",
+      "type": "shell",
+      "command": "uv sync --extra dev",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "CS-480: Test Current Exercise (Offline)",
+      "type": "shell",
+      "command": "uv run pytest ${fileDirname} -v -m 'not live'",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "CS-480: Test Current Exercise (Include Live API)",
+      "type": "shell",
+      "command": "uv run pytest ${fileDirname} -v",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "CS-480: Student Progress Dashboard",
+      "type": "shell",
+      "command": "uv run python scripts/check_progress.py",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "CS-480: Lint & Typecheck Current Exercise",
+      "type": "shell",
+      "command": "uv run ruff check ${fileDirname} && uv run mypy ${fileDirname}",
+      "problemMatcher": []
+    }
+  ]
+}

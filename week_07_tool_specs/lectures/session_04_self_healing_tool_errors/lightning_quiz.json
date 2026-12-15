@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_07_session_04",
+  "topic": "Mensajes de Error Accionables para Auto-Corrección y Support Desk (MP5 Parte 1)",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_104_actionable_tool_error_messages",
+    "mp05_part1_support_desk_tools"
+  ],
+  "questions": [
+    {
+      "id": "w7s4_q1",
+      "question": "Un modelo llama a `lookup_ticket(ticket_id='123')` (formato inválido; espera `TKT-XXXXXX`) y luego un usuario 'readonly' llama a `close_ticket('TKT-004120')`. ¿Cómo deben estructurarse ambos errores en ps_104 / mp05_part1?",
+      "options": [
+        "Ambos con stack trace crudo de Python y `retryable=True`.",
+        "El primero con `retryable=True`, campo `'ticket_id'`, formato esperado y ejemplo; el segundo con `retryable=False` y `error_code='permission_denied'` sin fugas internas.",
+        "Ambos con el texto genérico 'Invalid request'.",
+        "Silenciar el segundo error devolviendo éxito ficticio."
+      ],
+      "correct_index": 1,
+      "explanation": "Los errores de formato son recuperables en el siguiente turno si indican exactamente qué campo corregir y cómo; los fallos de autorización deben marcarse `retryable=False` para evitar bucles inútiles."
+    },
+    {
+      "id": "w7s4_q2",
+      "question": "¿Por qué un traductor de errores de herramientas nunca debe incluir `traceback.format_exc()` ni cadenas de conexión de base de datos en su salida al modelo?",
+      "options": [
+        "Porque filtraría credenciales, rutas del servidor e información sensible al contexto del LLM (y potencialmente al usuario final) además de desperdiciar tokens con ruido poco accionable.",
+        "Porque `traceback` no existe en Python 3.12.",
+        "Porque solo falla cuando se usa JSON Schema.",
+        "Porque el LLM solo lee errores escritos en XML."
+      ],
+      "correct_index": 0,
+      "explanation": "Los errores devueltos al modelo forman parte del historial conversacional: deben sanitizarse contra secretos/rutas y traducirse a pistas concretas de corrección."
+    }
+  ]
+}

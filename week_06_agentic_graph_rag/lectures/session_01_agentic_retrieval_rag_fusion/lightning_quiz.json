@@ -1,0 +1,49 @@
+{
+  "status": "ready",
+  "session_id": "week_06_session_01",
+  "topic": "Retrieval como Herramienta del Agente, Multi-Query RAG-Fusion y Validación de Filtros",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_078_retrieval_as_agent_tool",
+    "ps_118_multi_query_rag_fusion",
+    "ps_119_validate_model_metadata_filter"
+  ],
+  "questions": [
+    {
+      "id": "w6s1_q1",
+      "question": "Un usuario autenticado como tenant='acme' consulta facturas de 2024 y el modelo emite filter={'tenant': 'beta', 'year': 2024, 'secret_tier': 'vip'} cuando solo están permitidos {'year', 'domain'}. ¿Qué debe hacer el validador en ps_119?",
+      "options": [
+        "Pasar el filtro completo al motor vectorial porque es JSON válido.",
+        "Eliminar solo 'secret_tier' pero respetar 'tenant': 'beta' pedido por el modelo.",
+        "Rechazar/bloquear 'secret_tier' y cualquier intento de sobrescribir 'tenant', imponiendo tenant='acme' desde la sesión autenticada.",
+        "Concatenar las claves del diccionario como texto adicional de consulta BM25."
+      ],
+      "correct_index": 2,
+      "explanation": "Un system prompt no garantiza aislamiento ni validez de esquema: el validador debe aplicar allowlist estricta de campos/operadores y fijar el tenant desde el token autenticado de sesión."
+    },
+    {
+      "id": "w6s1_q2",
+      "question": "En Multi-Query RAG-Fusion (ps_118), ¿por qué preferimos fusionar rankings con RRF (1 / (k + rank)) en lugar de promediar los vectores de todas las subconsultas en una sola búsqueda?",
+      "options": [
+        "Porque RRF ignora el ranking original y solo ordena alfabéticamente por doc_id.",
+        "Porque promediar embeddings de ángulos conceptuales distintos diluye señales específicas, mientras RRF premia documentos que aparecen consistentemente arriba sin depender de escalas de score.",
+        "Porque RRF elimina por completo la necesidad de mantener un índice de documentos.",
+        "Porque RRF garantiza 0 llamadas adicionales aunque generes 50 variantes."
+      ],
+      "correct_index": 1,
+      "explanation": "Cada variante apunta a sub-aspectos distintos; promediar sus embeddings produce un centroide borroso, mientras RRF consolida los ganadores de cada búsqueda independiente de manera robusta a escala."
+    },
+    {
+      "id": "w6s1_q3",
+      "question": "¿Cuál es la principal protección necesaria en el tool loop de ps_078 cuando un agente puede invocar retrieval repetidamente?",
+      "options": [
+        "Acotar iteraciones máximas y detectar consultas repetidas normalizadas para evitar bucles infinitos sin nueva evidencia.",
+        "Permitir llamadas ilimitadas hasta que la similitud alcance 1.0 exacto.",
+        "Deshabilitar la deduplicación de chunk_id para contar evidencia repetida como doble soporte.",
+        "Ejecutar únicamente consultas generadas aleatoriamente ignorando la pregunta del usuario."
+      ],
+      "correct_index": 0,
+      "explanation": "Sin presupuesto de llamadas ni detección de repeticiones normalizadas, un modelo bloqueado puede repetir la misma búsqueda en bucle infinito consumiendo cuota y latencia."
+    }
+  ]
+}

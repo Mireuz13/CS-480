@@ -1,0 +1,31 @@
+{
+  "session": "session_03_qlora_nf4_eval",
+  "title": "QLoRA (NF4 + Double Quantization) y Evaluación MP10",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué QLoRA usa el tipo `NF4` (NormalFloat 4-bit) dividido en bloques chicos (e.g. 64 elementos) en lugar de INT4 uniforme global sobre todo el tensor?",
+      "options": [
+        "Porque NF4 usa más VRAM pero acelera la red Wi-Fi",
+        "Porque los pesos de redes preentrenadas siguen distribuciones aproximadamente normales centradas en 0 y el cálculo por bloques aísla outliers manteniendo alta resolución donde se concentran casi todos los pesos",
+        "Porque NF4 elimina la necesidad de usar matrices LoRA A y B",
+        "Porque INT4 prohíbe números negativos"
+      ],
+      "correct_index": 1,
+      "explanation": "NF4 coloca niveles densos cerca del cero según cuantiles gaussianos óptimos y el tamaño de bloque pequeño acota el daño de pesos atípicos grandes."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué un pipeline QLoRA (`lab_16_03`) debe pasar por una compuerta de evaluación estilo MP10 comparada contra el modelo base antes de desplegarse?",
+      "options": [
+        "Porque `pytest` convierte automáticamente pesos NF4 en ONNX",
+        "Porque una pérdida baja de entrenamiento SFT no detecta regresiones silenciosas en slices críticos, formato JSON o olvido catastrófico de capacidades previas",
+        "Para borrar los gradientes después del paso 1",
+        "Para calcular el hash MD5 del repositorio"
+      ],
+      "correct_index": 1,
+      "explanation": "Siempre se debe validar el candidato fine-tuned frente al modelo base en un Golden Set estratificado con guardrails críticos."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_06_session_02",
+  "topic": "Parent-Document Retrieval (Small-to-Big) y Chunking por Frontera Semántica",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_120_parent_document_small_to_big",
+    "ps_121_semantic_boundary_chunking"
+  ],
+  "questions": [
+    {
+      "id": "w6s2_q1",
+      "question": "En Small-to-Big (ps_120), tres de los cuatro child chunks mejor puntuados pertenecen al mismo padre 'P_billing' (0.94, 0.91, 0.88) y el cuarto pertenece a 'P_sla' (0.83). Si pides top_k_parents=2, ¿qué debe devolver el retriever?",
+      "options": [
+        "[P_billing, P_billing] ocupando ambos espacios por haber empatado arriba.",
+        "[P_billing (0.94), P_sla (0.83)] tras deduplicar por parent_id usando la mejor coincidencia.",
+        "Únicamente [P_billing] con los tres textos concatenados repetidamente.",
+        "Lanzar ValueError si más de un hijo apunta al mismo documento padre."
+      ],
+      "correct_index": 1,
+      "explanation": "La regla clave de Parent-Document Retrieval es indexar hijos pequeños para precisión, agrupar/deduplicar por parent_id conservando el mayor score de hijo (evitando repeticiones) y devolver padres distintos."
+    },
+    {
+      "id": "w6s2_q2",
+      "question": "¿Por qué ps_121 combina el detector de caídas de similitud (cos(S_i, S_{i+1}) < umbral) con cotas mínimas y máximas de tamaño?",
+      "options": [
+        "Porque los textos muy homogéneos nunca bajan del umbral y generarían un único mega-chunk gigantesco, mientras una oración suelta aislada produciría micro-fragmentos inútiles.",
+        "Para garantizar que todas las oraciones queden exactamente del mismo número de caracteres.",
+        "Para eliminar automáticamente las palabras clave poco frecuentes.",
+        "Porque el coseno entre dos embeddings siempre da valores negativos cuando cambias de párrafo."
+      ],
+      "correct_index": 0,
+      "explanation": "Un umbral puro falla en dos extremos: sin cambios fuertes de tema el chunk crece sin límite, y caídas tempranas tras 1 frase crean micro-chunks sin contexto."
+    }
+  ]
+}

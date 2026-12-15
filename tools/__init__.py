@@ -1,0 +1,1 @@
+"""Paquete `tools` (namespace para imports `tools.lecture_video`)."""

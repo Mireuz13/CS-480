@@ -1,0 +1,44 @@
+{
+  "session": "session_01_lru_sliding_window_topk",
+  "title": "LRU Cache O(1), Ventana Deslizante y Top-K en Streams",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Implementas un LRUCache(capacity=2) con dict + lista doblemente enlazada. Ejecutas put('a', 1), put('b', 2), put('a', 99) y finalmente put('c', 3). ¿Qué clave debe quedar en caché junto a 'c' si 'put' actualiza correctamente?",
+      "options": [
+        "'b', porque 'a' se insertó originalmente antes que 'b'",
+        "'a' con valor 99, porque put('a', 99) actualiza el nodo existente y lo mueve a MRU",
+        "Ninguna, porque put('a', 99) crea un segundo nodo duplicado y expulsa ambos",
+        "Lanza KeyError porque no se puede sobrescribir una clave en LRU"
+      ],
+      "correct_index": 1,
+      "explanation": "Actualizar una clave existente en un LRU Cache debe mutar su valor, mover el mismo nodo a la cabeza (MRU) sin duplicarlo y mantener el conteo de capacidad."
+    },
+    {
+      "id": "q2",
+      "question": "Necesitas extraer los K=5 documentos de mayor score desde un stream de N=10,000,000 elementos minimizando la memoria RAM. ¿Qué estrategia de heapq debes usar?",
+      "options": [
+        "Insertar (-score, doc) en un heap sin límite y luego extraer 5 veces",
+        "Mantener un Min-Heap de tamaño máximo K=5 donde heap[0] es el umbral mínimo del Top-K",
+        "Ordenar el stream completo con sorted(stream, reverse=True)[:5]",
+        "Usar un deque(maxlen=5) sin comparaciones"
+      ],
+      "correct_index": 1,
+      "explanation": "Un Min-Heap acotado a K solo almacena K elementos en RAM (O(K)) y procesa el stream en O(N log K), descartando en O(1) todo elemento menor que heap[0]."
+    },
+    {
+      "id": "q3",
+      "question": "En tu chunker por ventana deslizante con solapamiento, configuras window_size=256 y overlap=256. ¿Qué falla al calcular step = window_size - overlap?",
+      "options": [
+        "El chunker avanza el doble de rápido y duplica el costo de tokens",
+        "step resulta 0, provocando un bucle infinito o chunks repetidos en la misma posición",
+        "Python lanza automáticamente ValueError en la operación de slicing",
+        "El último chunk queda truncado pero la ejecución termina normalmente"
+      ],
+      "correct_index": 1,
+      "explanation": "Para que la ventana avance de forma estrictamente creciente hacia el final del texto, siempre debe cumplirse step = window_size - overlap > 0 (es decir, 0 <= overlap < window_size)."
+    }
+  ]
+}

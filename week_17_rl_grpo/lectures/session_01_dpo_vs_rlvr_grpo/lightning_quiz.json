@@ -1,0 +1,31 @@
+{
+  "session": "session_01_dpo_vs_rlvr_grpo",
+  "title": "De DPO a RLVR y GRPO: Optimización sin Red Crítica",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cómo elimina GRPO la necesidad de entrenar y mantener en memoria una red neuronal Crítica (Value Model) por separado?",
+      "options": [
+        "Eliminando la función de pérdida por completo",
+        "Generando un grupo de G rollouts para el mismo prompt y calculando las ventajas normalizando cada recompensa respecto a la media y desviación estándar de ese propio grupo",
+        "Usando `temperature = 0.0` siempre",
+        "Entrenando únicamente sobre prompts de una palabra"
+      ],
+      "correct_index": 1,
+      "explanation": "GRPO reemplaza la red de valor aprendida por un baseline estadístico intragrupo `(r_i - mean) / (std + eps)`."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué ocurre en GRPO si los G rollouts de un mismo prompt obtienen exactamente la misma recompensa (por ejemplo, todos `1.0` o todos `0.0`)?",
+      "options": [
+        "La ventaja relativa de cada rollout se vuelve 0 (varianza cero), por lo que no genera señal de gradiente de política útil en ese grupo",
+        "Python lanza ZeroDivisionError sin solución posible",
+        "Los pesos de LoRA se duplican automáticamente",
+        "La pérdida KL se vuelve infinita"
+      ],
+      "correct_index": 0,
+      "explanation": "Sin variación de recompensas dentro del grupo, A_i = 0; por ello los pipelines RLVR filtran grupos sin contraste o priorizan prompts de dificultad media."
+    }
+  ]
+}

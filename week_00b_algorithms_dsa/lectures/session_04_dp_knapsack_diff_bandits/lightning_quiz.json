@@ -1,0 +1,44 @@
+{
+  "session": "session_04_dp_knapsack_diff_bandits",
+  "title": "Context Packing (Knapsack 0/1), Fuzzy Diff (LCS) y Bandits/MCTS",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Implementas Knapsack 0/1 con un arreglo DP 1D `dp[0..B]` para empaquetar chunks únicos en el contexto, pero escribes `for w in range(cost, B + 1):` en orden creciente. ¿Qué bug silencioso introduces?",
+      "options": [
+        "El algoritmo se vuelve O(2^N) en tiempo de ejecución",
+        "Permite seleccionar el mismo chunk múltiples veces (Mochila Ilimitada), duplicando documentos en el prompt",
+        "Siempre devuelve 0 cuando algún chunk tiene valor negativo",
+        "Convierte la solución DP en un algoritmo greedy por ratio"
+      ],
+      "correct_index": 1,
+      "explanation": "Al actualizar dp[w] en orden creciente, dp[w - cost] ya pudo haber incluido el ítem actual; recorrer w en reversa (de B hasta cost) garantiza que cada chunk se considere a lo sumo una vez (0/1)."
+    },
+    {
+      "id": "q2",
+      "question": "Necesitas limitar RPM/TPM en producción evitando que un cliente envíe 100 peticiones en 10:00:59 y 100 más en 10:01:01 (200 en 2 segundos), o controlar ráfagas sin hilos en background. ¿Qué combinación es correcta?",
+      "options": [
+        "Usar ventana fija de reloj por minuto y un hilo `while True: sleep(0.1)` por cada usuario",
+        "Usar Sliding Window Log para cortar exactamente el pico de frontera de ventana, o Token Bucket con recarga perezosa (`lazy refill`) mediante `time.monotonic()`",
+        "Usar `time.time()` en un dict sin expiración",
+        "Rechazar cualquier petición si ocurrió otra en los últimos 60 segundos"
+      ],
+      "correct_index": 1,
+      "explanation": "Sliding Window Log elimina las ráfagas dobles en fronteras de minuto manteniendo timestamps recientes, mientras Token Bucket con lazy refill calcula los tokens acumulados en O(1) bajo demanda usando time.monotonic()."
+    },
+    {
+      "id": "q3",
+      "question": "En un router de modelos con Multi-Armed Bandits (UCB1) o en la fase Selection de MCTS, tienes 4 brazos y el brazo #3 tiene `visits == 0`. ¿Qué debe ocurrir antes de evaluar `mean + c * sqrt(ln(N) / visits)`?",
+      "options": [
+        "Asignar recompensa 0 al brazo #3 y descartarlo permanentemente",
+        "Darle prioridad máxima (+infinito) para explorarlo al menos una vez antes de aplicar la fórmula UCB1 y evitar ZeroDivisionError",
+        "Usar `visits = -1` para invertir la raíz cuadrada",
+        "Ejecutar greedy puro sobre el brazo #1 durante 1,000 iteraciones"
+      ],
+      "correct_index": 1,
+      "explanation": "La fórmula UCB1 requiere visits > 0 para no dividir entre cero; conceptualmente un brazo no explorado tiene cota superior infinita y debe probarse primero para obtener su estimación inicial."
+    }
+  ]
+}

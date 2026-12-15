@@ -1,0 +1,31 @@
+{
+  "session": "session_01_golden_sets_regression_gates",
+  "title": "Golden Sets, Detección de Regresiones y Suites Caza-Mutantes",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "La versión `v1` acierta `8/10` casos y `v2` también acierta `8/10`, pero un caso crítico que antes pasaba (`v1`) ahora falla en `v2`. ¿Qué concluye un comparador riguroso de regresiones (`ps_041`)?",
+      "options": [
+        "Que no hay diferencia alguna porque el score promedio es idéntico (80%)",
+        "Que existe una regresión real por caso (`PASS -> FAIL`), especialmente bloqueante al afectar un caso crítico",
+        "Que debe eliminarse el caso crítico del Golden Set",
+        "Que hay que cambiar `temperature` a 2.0"
+      ],
+      "correct_index": 1,
+      "explanation": "Los promedios globales ocultan churn (`PASS -> FAIL` compensado por mejoras en otros ítems); las regresiones críticas deben bloquear el despliegue."
+    },
+    {
+      "id": "q2",
+      "question": "¿Cuál es la doble condición para considerar válida una suite de evaluación automatizada en `ps_043`?",
+      "options": [
+        "Tener al menos 500 líneas de mocks de red",
+        "Que todos sus tests pasen sobre la implementación correcta (0 falsos positivos) y al menos un test falle sobre cada mutante defectuoso (100% mutation kill rate)",
+        "No usar `pytest.raises` bajo ninguna circunstancia",
+        "Correr únicamente con una API key en vivo"
+      ],
+      "correct_index": 1,
+      "explanation": "Una suite robusta valida el contrato positivo (sin falsos negativos ni rechazos injustos) y rechaza cada variante bugueada."
+    }
+  ]
+}

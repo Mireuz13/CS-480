@@ -1,0 +1,44 @@
+{
+  "session": "session_03_asyncio_concurrency",
+  "title": "Concurrencia con Asyncio, TaskGroups y el Impacto del GIL",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Dentro de un `async with asyncio.TaskGroup() as tg:`, lanzas 5 tareas y la tarea #2 lanza `RuntimeError`. ¿Qué ocurre con las otras 4 tareas en curso?",
+      "options": [
+        "Continúan ejecutándose en segundo plano hasta terminar aunque nadie lea su resultado",
+        "TaskGroup les envía cancelación (`CancelledError`), espera a que todas finalicen su limpieza y propaga un `ExceptionGroup`",
+        "Python cierra el proceso inmediatamente con `sys.exit(1)` sin ejecutar bloques `finally`",
+        "TaskGroup reintenta automáticamente la tarea #2 tres veces"
+      ],
+      "correct_index": 1,
+      "explanation": "TaskGroup implementa concurrencia estructurada: ante un fallo no capturado, cancela el resto de tareas hermanas, espera a que terminen y expone las excepciones en un ExceptionGroup."
+    },
+    {
+      "id": "q2",
+      "question": "Necesitas acelerar un bucle intensivo de procesamiento CPU en Python puro (sin librerías C que liberen el GIL). ¿Qué ejecutor logra paralelismo real entre múltiples núcleos?",
+      "options": [
+        "`ThreadPoolExecutor` porque los hilos del sistema operativo siempre ignoran el GIL",
+        "`asyncio.create_task` porque el Event Loop corre en paralelo en todos los núcleos",
+        "`ProcessPoolExecutor` porque cada proceso trabajador tiene su propio intérprete y su propio GIL",
+        "`asyncio.Semaphore(8)` porque divide la carga de CPU en 8 corrutinas"
+      ],
+      "correct_index": 2,
+      "explanation": "El GIL impide que dos hilos ejecuten bytecode de Python simultáneamente en un mismo proceso; ProcessPoolExecutor crea procesos independientes que sí utilizan múltiples núcleos en paralelo."
+    },
+    {
+      "id": "q3",
+      "question": "Al capturar `asyncio.CancelledError` en una corrutina para cerrar un cliente HTTP, ¿qué error crítico deja bloqueados a `asyncio.timeout()` y `TaskGroup`?",
+      "options": [
+        "Usar `await` dentro del bloque `finally`",
+        "Limpiar la conexión y retornar `None` sin volver a ejecutar `raise` sobre `CancelledError`",
+        "Usar `asyncio.Queue(maxsize=10)` dentro de la corrutina",
+        "Tener un `asyncio.Semaphore` adquirido fuera del `try`"
+      ],
+      "correct_index": 1,
+      "explanation": "Suprimir CancelledError impide que el runtime complete la cancelación cooperativa; debes ejecutar la limpieza y luego re-lanzar la excepción con `raise` (salvo en protocolos muy específicos de límite de cancelación)."
+    }
+  ]
+}

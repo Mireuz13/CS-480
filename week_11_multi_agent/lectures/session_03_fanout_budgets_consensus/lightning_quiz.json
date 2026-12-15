@@ -1,0 +1,31 @@
+{
+  "session": "session_03_fanout_budgets_consensus",
+  "title": "Fan-Out Paralelo, Presupuestos y Consenso Robusto",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué un `merge` de resultados de workers concurrentes nunca debe basarse en el orden de finalización de red?",
+      "options": [
+        "Porque Python prohíbe ordenar listas de diccionarios",
+        "Porque las fluctuaciones de latencia vuelven no determinista el resultado final ante empates o concatenaciones; debe ordenarse por `task_id` o clave estable",
+        "Porque `asyncio.gather` borra el último elemento",
+        "Porque reduce el número máximo de sockets"
+      ],
+      "correct_index": 1,
+      "explanation": "Un pipeline reproducible debe producir idéntico resultado sin importar qué worker HTTP tardó 50ms más o menos."
+    },
+    {
+      "id": "q2",
+      "question": "Un subagente defectuoso reporta `9500` mientras otros 4 reportan valores alrededor de `120..126` (`ps_091`). ¿Qué regla de agregación resiste mejor el outlier?",
+      "options": [
+        "La media aritmética simple",
+        "Multiplicar todos los valores entre sí",
+        "La mediana (o voto mayoritario por quórum / recorte de extremos)",
+        "Elegir siempre el valor máximo observado"
+      ],
+      "correct_index": 2,
+      "explanation": "La mediana y el voto por quórum tienen alto punto de quiebre frente a fallos extremos o bizantinos de una minoría de workers."
+    }
+  ]
+}

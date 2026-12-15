@@ -1,0 +1,31 @@
+{
+  "session": "session_02_trace_distillation_masking",
+  "title": "Destilación de Trazas Agénticas y Loss Masking (-100)",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Al preparar un dataset SFT sobre trazas agénticas (`lab_16_02`), ¿qué roles deben tener `label = -100` y cuáles mantienen sus `token_id` reales?",
+      "options": [
+        "Todo en `-100` excepto el prompt del `system`",
+        "`system`, `user` y `tool` van en `-100` (el modelo los atiende sin predecirlos), mientras que solo las respuestas/tool-calls del `assistant` y su token de fin de turno mantienen sus `token_id` reales",
+        "Solo los números llevan `-100`",
+        "Todos los tokens mantienen su `token_id` sin usar `-100`"
+      ],
+      "correct_index": 1,
+      "explanation": "El modelo solo debe calcular pérdida y aprender a predecir lo que él mismo genera (sus turnos y token EOT), nunca a imitar texto del usuario ni respuestas del entorno `tool`."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué ocurre numéricamente durante el entrenamiento si un recorte por `max_seq_len` corta una muestra dejando el 100% de `labels` igual a `-100`?",
+      "options": [
+        "El aprendizaje mejora el doble de rápido",
+        "PyTorch `CrossEntropyLoss(ignore_index=-100)` puede producir `NaN` por división 0/0 en muestras sin ningún token válido supervisado",
+        "Se activa LoRA automáticamente",
+        "Python convierte `-100` en `0.5`"
+      ],
+      "correct_index": 1,
+      "explanation": "Siempre debe filtrarse cualquier ejemplo cuyo conteo de tokens supervisados (`label != -100`) sea cero."
+    }
+  ]
+}

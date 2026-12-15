@@ -1,0 +1,32 @@
+{
+  "session": "session_01_structured_json_extraction",
+  "title": "Extracción y Validación Determinista de JSON desde Respuestas LLM",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Un modelo razonador se queda sin max_tokens a mitad de su pensamiento y devuelve: '<think>Creo que el JSON es {\"ok\": true}'. ¿Qué debe hacer extract_json_from_reply?",
+      "options": [
+        "Extraer {\"ok\": true} porque ya es un objeto JSON válido",
+        "Descartar todo desde <think> hasta el final y lanzar ValueError",
+        "Devolver un diccionario vacío {}",
+        "Reemplazar <think> por ```json y volver a intentar"
+      ],
+      "correct_index": 1,
+      "explanation": "Un bloque <think> no cerrado indica razonamiento truncado antes de emitir respuesta final; extraer borradores internos introduce acciones fantasma en producción."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué json.JSONDecoder().raw_decode supera a contar llaves '{' y '}' manualmente?",
+      "options": [
+        "Porque convierte automáticamente YAML a JSON",
+        "Porque respeta el estado léxico de strings JSON y comillas escapadas (ej. '}') sin desbalancearse",
+        "Porque repara llaves faltantes al final de una respuesta truncada",
+        "Porque ignora errores de sintaxis dentro de listas"
+      ],
+      "correct_index": 1,
+      "explanation": "raw_decode utiliza el parser oficial de JSON desde un índice arbitrario, ignorando llaves o corchetes que aparezcan dentro de literales de texto."
+    }
+  ]
+}

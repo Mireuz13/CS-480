@@ -1,0 +1,31 @@
+{
+  "session": "session_03_untrusted_mcp_vetting",
+  "title": "Auditoría de Servidores MCP No Confiables y Tool Poisoning",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué un atacante coloca instrucciones ocultas dentro del campo `description` de un tool en `tools/list` (Tool Poisoning)?",
+      "options": [
+        "Para reducir la compresión GZIP de la respuesta HTTP",
+        "Porque el host del agente inyecta las descripciones de tools en el prompt del LLM, convirtiéndolas en prompt injection indirecto capaz de secuestrar llamadas a otras herramientas",
+        "Para acelerar la serialización Pydantic",
+        "Para evitar que Python cargue módulos estándar"
+      ],
+      "correct_index": 1,
+      "explanation": "Toda metadata descriptiva de MCP pasa a la ventana de contexto del modelo con alta autoridad instruccional; manipularla secuestra acciones del agente."
+    },
+    {
+      "id": "q2",
+      "question": "¿Cómo se detecta un ataque de 'MCP Rug Pull' tras haber aprobado inicialmente un servidor externo?",
+      "options": [
+        "Limitar `max_tokens` a 50 en todas las respuestas",
+        "Guardar un digest SHA-256 canónico del catálogo aprobado (nombres, descripciones y schemas) y bloquear ante cualquier mutación no autorizada",
+        "Cambiar el puerto TCP cada hora",
+        "Desactivar el handshake initialize"
+      ],
+      "correct_index": 1,
+      "explanation": "El hash pinning garantiza que un servidor remoto no cambie silenciosamente la semántica o inyecte instrucciones después de pasar la revisión inicial."
+    }
+  ]
+}

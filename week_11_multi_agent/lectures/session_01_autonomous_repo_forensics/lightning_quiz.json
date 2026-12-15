@@ -1,0 +1,31 @@
+{
+  "session": "session_01_autonomous_repo_forensics",
+  "title": "Forensia Autónoma de Repositorios, Logs y Esquemas",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "En un análisis de causa raíz tras un deploy (`ps_088`), ¿cuándo debe el agente investigador responder 'inconclusive' en lugar de señalar un commit culpable?",
+      "options": [
+        "Siempre que el deploy haya ocurrido hace más de 5 minutos",
+        "Cuando el mismo error ya ocurría a tasa similar antes del deploy o la evidencia no conecta causalmente el cambio con el módulo fallido",
+        "Cuando hay más de dos archivos en el repositorio",
+        "Únicamente si el usuario lo solicita de forma manual"
+      ],
+      "correct_index": 1,
+      "explanation": "Confundir errores pre-existentes o evidencia incompleta con culpabilidad real produce rollbacks destructivos en producción."
+    },
+    {
+      "id": "q2",
+      "question": "Al sumar el gasto neto de un cliente en septiembre en UTC (`ps_086`), ¿qué combinación garantiza exactitud?",
+      "options": [
+        "Sumar todos los registros donde month == '09' sin importar año y usando <= para el 1 de octubre",
+        "Usar intervalo semiabierto [2025-09-01T00:00:00Z, 2025-10-01T00:00:00Z) en UTC y restar reembolsos/notas de crédito del periodo",
+        "Multiplicar cargos por el promedio del mes",
+        "Filtrar por nombre de archivo en lugar de campo timestamp"
+      ],
+      "correct_index": 1,
+      "explanation": "El intervalo semiabierto [inicio, fin) evita doble conteo de medianoche y sumar cargos sin descontar refunds infla el gasto neto."
+    }
+  ]
+}

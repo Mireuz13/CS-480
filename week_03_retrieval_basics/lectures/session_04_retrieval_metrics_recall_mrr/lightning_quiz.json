@@ -1,0 +1,44 @@
+{
+  "session": "session_04_retrieval_metrics_recall_mrr",
+  "title": "Evaluación Científica de Recuperación: Recall@k y MRR",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Un retriever obtiene Recall@10 = 1.00 pero MRR@10 = 0.11 en un conjunto de pruebas donde todas las queries tienen 1 documento relevante. ¿Qué está ocurriendo realmente?",
+      "options": [
+        "El retriever es óptimo porque siempre encuentra el documento correcto en el puesto #1",
+        "El documento relevante suele aparecer cerca del puesto #9 o #10, degradando la calidad del generador por Lost in the Middle o truncamiento a top-3/top-5",
+        "El retriever nunca devuelve documentos duplicados",
+        "La evaluación tiene Recall@10 = 1.00 porque no había documentos relevantes en el dataset"
+      ],
+      "correct_index": 1,
+      "explanation": "MRR = 0.11 implica que 1/rank promedia ~1/9: aunque el documento cabe en el top-10, llega enterrado detrás de ~8 distractores, donde falla ante recortes de presupuesto de tokens o sesgos posicionales."
+    },
+    {
+      "id": "q2",
+      "question": "Para una query tienes `relevant = {\"d1\", \"d2\"}` y el retriever devuelve `[\"d1\", \"d1\", \"d2\", \"d3\"]` evaluando con `k = 2`. ¿Qué error comete una implementación ingenua?",
+      "options": [
+        "Calcular MRR = 1/1 + 1/3 sin detenerse en el primer acierto, o no deduplicar por doc_id antes de evaluar (provocando Recall > 1.0 o desplazando a \"d2\" fuera del top-2)",
+        "Devolver 0.0 siempre que la lista tenga menos de 10 elementos",
+        "Sumar 1/(60 + rank) en lugar de 1/rank para MRR",
+        "Convertir todas las cadenas a vectores NumPy antes de contar la intersección"
+      ],
+      "correct_index": 0,
+      "explanation": "Reciprocal Rank solo considera el primer acierto (RR <= 1.0). Además, en sistemas basados en chunks (como mp03_part1), hay que deduplicar por doc_id preservando el orden para que múltiples chunks del mismo documento no inflen Recall ni expulsen otros docs del top-k."
+    },
+    {
+      "id": "q3",
+      "question": "En `mp03_part1_hybrid_catalog_search`, ¿cómo conectas `ps_024` (Recall@k y MRR) con el pipeline de BM25 + Denso + RRF?",
+      "options": [
+        "Usas Recall@k y MRR para comparar científicamente BM25 solo vs. Denso solo vs. Fusión RRF sobre un conjunto gold (qrels), mapeando chunks recuperados a su doc_id de Provenance",
+        "Ejecutas Recall@k en producción sobre cada pregunta del usuario sin etiquetas gold para reemplazar el modelo de embeddings en vivo",
+        "Usas MRR dentro del chunker para decidir cuántos caracteres de overlap colocar",
+        "Sustituyes el índice invertido de BM25 por el valor escalar de MRR"
+      ],
+      "correct_index": 0,
+      "explanation": "La evaluación offline reproducible contra qrels permite demostrar con métricas objetivas (cobertura + posición del primer acierto) cuándo la fusión híbrida RRF supera a cada motor individual."
+    }
+  ]
+}

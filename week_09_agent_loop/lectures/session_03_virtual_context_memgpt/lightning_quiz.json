@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_09_session_03",
+  "topic": "LLMs como Sistemas Operativos (Paper 05: MemGPT) y Memoria Selectiva",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_044_selective_long_term_memory",
+    "mp06_agent_from_scratch"
+  ],
+  "questions": [
+    {
+      "id": "w9s3_q1",
+      "question": "Según el Paper 05 (MemGPT §2.2), ¿por qué se inserta una alerta de presión de memoria al 70% de la ventana antes de llegar al flush del 100%?",
+      "options": [
+        "Para reiniciar la sesión borrando todas las instrucciones del sistema.",
+        "Para avisar al LLM antes de que la cola FIFO evicte el ~50% de mensajes antiguos hacia Recall Storage, permitiéndole promover hechos clave a Working Context o Archival Storage.",
+        "Para desactivar todas las llamadas a funciones.",
+        "Para duplicar el costo de prefill en cada turno."
+      ],
+      "correct_index": 1,
+      "explanation": "La alerta temprana permite que el modelo rescate selectivamente datos críticos hacia memoria de trabajo persistente antes de que los turnos antiguos sean evictados fuera de la ventana activa."
+    },
+    {
+      "id": "w9s3_q2",
+      "question": "En el filtro selectivo de memoria a largo plazo (ps_044), recibes: 'Hola, me mudé de Lisboa a Tokio y mi API key temporal es sk-test-9999abcdef.' ¿Qué acción es correcta?",
+      "options": [
+        "Guardar literalmente el mensaje completo incluyendo saludo y API key.",
+        "Ignorar el saludo trivial, bloquear el guardado del secreto `sk-test-...`, y actualizar el atributo `location` a `Tokio` reemplazando/supercediendo `Lisboa`.",
+        "Conservar únicamente el dato antiguo `Lisboa` para nunca editar registros.",
+        "Persistir solo la API key por ser alfanumérica."
+      ],
+      "correct_index": 1,
+      "explanation": "La memoria selectiva filtra ruido conversacional, bloquea credenciales sensibles y resuelve actualizaciones mutables sobre la misma clave lógica para no dejar contradicciones activas."
+    }
+  ]
+}

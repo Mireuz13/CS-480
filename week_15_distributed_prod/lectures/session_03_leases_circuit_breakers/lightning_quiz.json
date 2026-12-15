@@ -1,0 +1,43 @@
+{
+  "session": "session_03_leases_circuit_breakers",
+  "title": "Elección de Líder con Leases y Circuit Breakers con Backoff",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cuál es el propósito del `fencing_token` monotónico en un sistema de leases distribuido (`ps_099`)?",
+      "options": [
+        "Encriptar el JSON enviado al cliente",
+        "Permitir que el almacenamiento/recurso rechace escrituras tardías de un antiguo líder pausado que perdió su lease y tiene un token menor al epoch actual",
+        "Reiniciar el circuito de red a cero en cada minuto",
+        "Acelerar el parsing de Regex"
+      ],
+      "correct_index": 1,
+      "explanation": "El reloj del cliente no impide pausas entre validación y escritura en red; solo un token monotónico validado del lado del servidor detiene escrituras zombie."
+    },
+    {
+      "id": "q2",
+      "question": "¿Cómo se comportan el Circuit Breaker y la política de retry (`ps_100`) cuando el circuito está en estado `OPEN`?",
+      "options": [
+        "Ejecutan 10 reintentos seguidos sin demora para forzar la recuperación",
+        "Falla rápido (fail-fast) rechazando llamadas al servicio externo sin quemar latencia ni saturar al upstream hasta cumplir `recovery_timeout` y entrar en `HALF_OPEN`",
+        "Convierten errores HTTP 400 Bad Request en 200 OK",
+        "Desactivan el backoff exponencial"
+      ],
+      "correct_index": 1,
+      "explanation": "El estado OPEN protege tanto la latencia del cliente como la salud del servicio remoto bloqueando intentos hasta que expire la ventana de enfriamiento."
+    },
+    {
+      "id": "q3",
+      "question": "¿Qué errores NO deben reintentarse con backoff en producción?",
+      "options": [
+        "HTTP 429 Too Many Requests y 503 Service Unavailable",
+        "Timeouts transitorios de red",
+        "Errores deterministas de solicitud inválida o autenticación fallida (como HTTP 400 Bad Request o 401 Unauthorized)",
+        "Errores temporales de conexión"
+      ],
+      "correct_index": 2,
+      "explanation": "Reintentar un 400 o 401 consume presupuesto y latencia inútilmente porque la misma entrada volverá a fallar igual."
+    }
+  ]
+}

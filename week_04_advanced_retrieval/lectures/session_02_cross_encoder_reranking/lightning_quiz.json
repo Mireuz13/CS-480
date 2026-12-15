@@ -1,0 +1,44 @@
+{
+  "session": "session_02_cross_encoder_reranking",
+  "title": "Bi-Encoders vs. Cross-Encoders: Reranking de Alta Precisión",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué un Cross-Encoder logra mayor precisión (MRR) que un Bi-Encoder en consultas con negaciones o restricciones sutiles, pero no se usa para buscar directamente en todo el corpus de 1M de documentos?",
+      "options": [
+        "Porque el Cross-Encoder procesa `[CLS] query [SEP] doc [SEP]` con atención cruzada conjunta entre todos los tokens en tiempo de consulta (`O(K)`), lo que impide precomputar embeddings independientes del documento",
+        "Porque el Cross-Encoder no usa un modelo Transformer sino expresiones regulares",
+        "Porque los Bi-Encoders solo funcionan para textos en inglés y no soportan Unicode",
+        "Porque el Cross-Encoder comprime ambos textos a un entero de 8 bits"
+      ],
+      "correct_index": 0,
+      "explanation": "La atención cruzada entre query y documento detecta interacciones finas y negaciones, pero requiere un forward pass conjunto por cada par (query, candidato), haciendo prohibitivo evaluar O(N) sobre millones de documentos en tiempo real."
+    },
+    {
+      "id": "q2",
+      "question": "En un pipeline de 2 etapas (`Retrieve Top-100 -> Rerank Top-5`), ¿qué ocurre si el chunk relevante quedó en la posición #140 durante la Etapa 1?",
+      "options": [
+        "El Cross-Encoder lo rescata igualmente porque escanea el índice completo",
+        "El chunk jamás llega al Cross-Encoder: el Recall@100 de Etapa 1 impone un techo duro imposible de superar en Etapa 2",
+        "El Cross-Encoder genera el chunk faltante automáticamente",
+        "El puntaje del Top-5 se vuelve negativo para compensar"
+      ],
+      "correct_index": 1,
+      "explanation": "Un reranker solo reordena los candidatos recibidos de Etapa 1; por eso la Etapa 1 debe optimizar Recall@K suficiente (ej. Top-100 híbrido) antes de optimizar precisión con el Cross-Encoder."
+    },
+    {
+      "id": "q3",
+      "question": "Al tokenizar pares `(query, doc)` para un Cross-Encoder con límite de `512` tokens, la consulta mide `80` tokens y el documento `500`. ¿Qué estrategia de truncamiento es obligatoria?",
+      "options": [
+        "Truncar el principio de la secuencia (`truncate_left`) eliminando la query primero",
+        "Truncar con `only_second` (recortar solo el exceso del documento) para preservar íntegra la query del usuario",
+        "Eliminar aleatoriamente la mitad de los tokens de ambos textos",
+        "Lanzar una excepción y omitir el documento del ranking"
+      ],
+      "correct_index": 1,
+      "explanation": "Si truncas tokens de la query destruyes la intención de búsqueda y la atención cruzada queda ciega; `only_second` garantiza que toda la pregunta atienda al máximo prefijo posible del documento."
+    }
+  ]
+}

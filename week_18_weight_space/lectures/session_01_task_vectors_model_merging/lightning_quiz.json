@@ -1,0 +1,31 @@
+{
+  "session": "session_01_task_vectors_model_merging",
+  "title": "Task Vectors y Model Merging (TIES / DARE)",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué NO se deben promediar directamente las matrices `A` y `B` de dos adaptadores LoRA distintos (`(A1+A2)/2`, `(B1+B2)/2`) para fusionar sus habilidades?",
+      "options": [
+        "Porque `A` y `B` tienen tipos booleanos",
+        "Porque expandir `(B1+B2)(A1+A2)` introduce términos cruzados incoherentes `B1@A2 + B2@A1` entre subespacios no alineados; se debe fusionar en el espacio común `delta_W = (alpha/r) * B @ A`",
+        "Porque duplica los saltos de línea `\r\n`",
+        "Porque solo funciona con temperatura 0"
+      ],
+      "correct_index": 1,
+      "explanation": "La descomposición de rango r es invariante a rotaciones internas; sumar las matrices delta completas W_k = (alpha/r) B_k A_k respeta la linealidad exacta en el espacio de pesos."
+    },
+    {
+      "id": "q2",
+      "question": "Tras el paso de poda (*Trim*) de TIES-Merging, una coordenada tiene `[+0.8, +0.4, -0.3]` entre 3 adaptadores. ¿Qué valor calcula TIES?",
+      "options": [
+        "+0.30 (promedio global)",
+        "+0.60 (elige signo + por suma +0.9 y promedia solo +0.8 y +0.4 excluyendo el conflicto -0.3)",
+        "-0.30",
+        "0.0"
+      ],
+      "correct_index": 1,
+      "explanation": "TIES realiza media disjunta únicamente entre los signos concordantes con la elección mayoritaria en masa."
+    }
+  ]
+}

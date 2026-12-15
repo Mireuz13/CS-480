@@ -1,0 +1,44 @@
+{
+  "session": "session_03_conflicting_docs_autopsy",
+  "title": "Resolución de Documentos Contradictorios y Autopsia de RAG Roto",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Dos documentos tienen exactamente la misma autoridad oficial y ninguna fecha de vigencia clara: `doc_1` afirma que el reembolso es de 14 días y `doc_2` afirma que es de 30 días. ¿Qué debe hacer el sistema en `ps_079`?",
+      "options": [
+        "Promediar ambos valores y responder 'aproximadamente 22 días'",
+        "Elegir silenciosamente el que tenga mayor score de similitud coseno sin mencionar el otro",
+        "Reportar explícitamente la contradicción citando ambas fuentes ([doc_1] y [doc_2]) sin inventar un valor promedio",
+        "Descartar ambos documentos y responder desde memoria paramétrica"
+      ],
+      "correct_index": 2,
+      "explanation": "Promediar mentiras genera un dato falso sin respaldo (ISSUP = no support), y el coseno mide similitud tópica, no veracidad. Cuando no hay desempate determinista por autoridad ni frescura temporal, se informa el conflicto de forma transparente."
+    },
+    {
+      "id": "q2",
+      "question": "Un índice con 1,000 documentos contiene solo 8 documentos del cliente `tenant='vip'`. Si el sistema ejecuta `top_k(query, k=5)` global y luego filtra `doc.tenant == 'vip'`, ¿qué síntoma silencioso produce?",
+      "options": [
+        "Embedding mismatch automático en FAISS",
+        "Post-filtering: si los 5 vecinos globales pertenecen a otros clientes, el filtro posterior devuelve una lista vacía [] aunque existan 8 documentos válidos en el índice",
+        "Violación de normalización L2 en el query encoder",
+        "Saturación de TF en BM25"
+      ],
+      "correct_index": 1,
+      "explanation": "Aplicar filtros de metadatos después del top_k global (post-filtering) hace colapsar el recall en subconjuntos minoritarios. Se debe usar pre-filtering antes de seleccionar los top-k candidatos."
+    },
+    {
+      "id": "q3",
+      "question": "Durante la autopsia de `ps_009` en PyTorch detectas que: (1) los vectores del documento no están normalizados L2 al usar producto punto, y (2) el modelo corre sin `model.eval()`. ¿Qué dos fallos observas?",
+      "options": [
+        "Chunks con norma grande dominan el Top-K independientemente del ángulo, y el dropout activo cambia los embeddings entre ejecuciones",
+        "El modelo convierte automáticamente todos los vectores a BM25",
+        "El overlap de chunking se duplica en cada inferencia",
+        "Los documentos más cortos siempre reciben similitud infinita"
+      ],
+      "correct_index": 0,
+      "explanation": "Sin normalizar L2, `dot(q, d) = ||q|| ||d|| cos(theta)` premia documentos de norma alta sobre la dirección semántica; y sin `model.eval()` + `torch.no_grad()`, las capas Dropout introducen estocasticidad indeseada en los embeddings."
+    }
+  ]
+}

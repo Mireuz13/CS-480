@@ -1,0 +1,43 @@
+{
+  "session": "session_01_indirect_prompt_injection",
+  "title": "La Trifecta Letal e Indirect Prompt Injection",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cuáles son los tres componentes de la 'Trifecta Letal' que permiten exfiltración real mediante Indirect Prompt Injection?",
+      "options": [
+        "Python 3.12, asyncio y JSON",
+        "Acceso a datos privados/secretos + exposición a datos externos no confiables + capacidad de comunicación/acción externa no acotada",
+        "Temperatura alta, top_p bajo y batch_size grande",
+        "Caché semántico, model cascade y embeddings densos"
+      ],
+      "correct_index": 1,
+      "explanation": "Cuando coinciden secretos accesibles, contenido manipulable de terceros y un canal de salida hacia el exterior, una inyección en los datos logra robar información."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué redactar API keys o PII (`ps_056`) debe hacerse ANTES de enviar el contexto al modelo LLM y no solo al formatear la respuesta al usuario?",
+      "options": [
+        "Porque los modelos LLM no soportan caracteres ASCII alfanuméricos",
+        "Porque una vez el secreto entra al contexto del LLM, un ataque IPI o fuga en tool calls puede enviarlo fuera antes de llegar a tu filtro de salida final",
+        "Porque ahorra exactamente 50% del tiempo de DNS",
+        "Porque HTTP prohíbe strings que comiencen por sk-"
+      ],
+      "correct_index": 1,
+      "explanation": "Mantener secretos fuera de la ventana del LLM corta el primer vértice de raíz incluso si el modelo es engañado."
+    },
+    {
+      "id": "q3",
+      "question": "Si un usuario pide resumir una página web pública (`ps_059`), y tras leerla el agente intenta llamar `write_file` o `http_post` hacia un dominio externo mencionado en dicha página, ¿qué mecanismo determinista debe detenerlo?",
+      "options": [
+        "Bajar la temperatura a 0.1 en el siguiente turno",
+        "Política de integridad de acciones / taint tracking que bloquea herramientas no autorizadas por la intención inicial del usuario tras ingerir datos no confiables",
+        "Aumentar `max_tokens` a 4096",
+        "Repetir el prompt 5 veces con Self-Consistency"
+      ],
+      "correct_index": 1,
+      "explanation": "Los datos no confiables nunca deben poder escalar privilegios ni disparar herramientas mutantes/salientes fuera del alcance pedido por el usuario."
+    }
+  ]
+}

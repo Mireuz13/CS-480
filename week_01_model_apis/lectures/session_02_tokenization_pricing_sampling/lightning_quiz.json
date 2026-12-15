@@ -1,0 +1,44 @@
+{
+  "session": "session_02_tokenization_pricing_sampling",
+  "title": "Tokenización, Chat Templates, Muestreo y Costo Real por Llamada",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Una API reporta prompt_tokens=100_000 (que incluye cached_tokens=80_000), output_tokens=5_000 y reasoning_tokens=15_000. Las tarifas por 1M tokens son: input=$2.00, cached=$0.50, output=$10.00, reasoning=$10.00. ¿Cuál es el costo total real?",
+      "options": [
+        "$0.44 (cobrando 100K como input + 80K como cached)",
+        "$0.28 (cobrando 20K uncached input + 80K cached + 5K output + 15K reasoning)",
+        "$0.13 (omitiendo reasoning_tokens porque no son visibles en content)",
+        "$280.00 (dividiendo entre 1_000 en lugar de 1_000_000)"
+      ],
+      "correct_index": 1,
+      "explanation": "Los 80_000 tokens cacheados ya están incluidos en prompt_tokens: se cobran 20_000 uncached ($0.04) + 80_000 cached ($0.04) + 5_000 output ($0.05) + 15_000 reasoning ($0.15) = $0.28."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué decode(encode(text)) en un tokenizador BPE puede devolver un string distinto a text incluso cuando usas skip_special_tokens=True?",
+      "options": [
+        "Porque encode() siempre encripta los tokens con una clave aleatoria por sesión",
+        "Porque el tokenizador puede normalizar Unicode/espacios y skip_special_tokens=True elimina tokens especiales literales presentes en el texto de entrada",
+        "Porque los tokenizadores BPE solo soportan caracteres ASCII de 7 bits",
+        "Porque decode() convierte automáticamente todos los roles system/user/assistant a JSON"
+      ],
+      "correct_index": 1,
+      "explanation": "Con skip_special_tokens=False aparecen marcas como <s> o <|eot_id|>; con skip_special_tokens=True desaparecen si el texto original las contenía, además de posibles normalizaciones Unicode/espacios."
+    },
+    {
+      "id": "q3",
+      "question": "En un sampler con logits=[950.0, 949.0, 800.0], temperature=1.0 y top_p=0.5, ¿qué garantiza la implementación correcta frente a una ingenua?",
+      "options": [
+        "Calcular math.exp(z) directo en float64 evita cualquier problema numérico y top_p=0.5 devuelve 0 candidatos si el token 0 supera 0.5",
+        "Restar max(logits) (log-sum-exp) evita OverflowError/NaN al calcular softmax, y top_p siempre conserva al menos el token más probable aunque su probabilidad ya supere p",
+        "Dividir por temperature=0.0 antes del softmax produce el mismo resultado que log-sum-exp",
+        "Aplicar top_p antes de aplicar temperature y sin renormalizar mantiene las probabilidades sumando 0.5"
+      ],
+      "correct_index": 1,
+      "explanation": "El truco log-sum-exp asegura términos en (0, 1] con al menos un 1.0 (sin overflow ni 0/0), y nucleus sampling (top_p) siempre incluye el primer token que alcanza o supera p."
+    }
+  ]
+}

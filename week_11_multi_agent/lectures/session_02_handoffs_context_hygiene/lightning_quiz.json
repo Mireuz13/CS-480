@@ -1,0 +1,31 @@
+{
+  "session": "session_02_handoffs_context_hygiene",
+  "title": "Handoffs entre Especialistas e Higiene de Contexto",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Qué mecanismo previene bucles infinitos de redirección ('ping-pong') entre dos agentes especialistas (`ps_042`)?",
+      "options": [
+        "Subir la temperatura de ambos modelos a 1.5",
+        "Mantener `hop_count` / `visited_agents` en el sobre de handoff y escalar a fallback o terminal si se repite destino o supera `max_hops`",
+        "Eliminar el historial completo dejando al usuario empezar de cero",
+        "Ejecutar ambos agentes simultáneamente sobre el mismo socket"
+      ],
+      "correct_index": 1,
+      "explanation": "Registrar la ruta visitada y un tope estricto de saltos rompe ciclos A -> B -> A de manera determinista."
+    },
+    {
+      "id": "q2",
+      "question": "Al recortar un handoff para cumplir un presupuesto estricto de tokens (`ps_090`), ¿qué orden de preservación es correcto?",
+      "options": [
+        "Cortar los primeros caracteres del mensaje y conservar el saludo final",
+        "Preservar identificadores críticos, restricciones duras y hechos verificados relevantes al dominio destino; descartar relleno, redundancias y PII innecesaria",
+        "Enviar un hash MD5 de todo el historial sin texto legible",
+        "Duplicar los tokens de sistema para darle prioridad al modelo"
+      ],
+      "correct_index": 1,
+      "explanation": "La compresión quirúrgica prioriza hechos/IDs accionables del sub-objetivo y elimina ruido y secretos."
+    }
+  ]
+}

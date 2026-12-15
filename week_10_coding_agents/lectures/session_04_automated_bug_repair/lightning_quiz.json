@@ -1,0 +1,31 @@
+{
+  "session": "session_04_automated_bug_repair",
+  "title": "Reparación Automatizada de Bugs y Arquitectura Pi-Style",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué suele fallar una tabla de tarifas de envío basada en `startswith` cuando procesa el código postal británico 'IV1 1AA' (Inverness)?",
+      "options": [
+        "Porque los códigos postales escoceses siempre usan números romanos en Unicode",
+        "Porque un prefijo más corto (como 'I') o una ordenación incorrecta de prefijos intercepta 'IV' antes de evaluar la clave específica, o el parser no separa el área alfabética completa",
+        "Porque Python ordena los diccionarios alfabéticamente en runtime",
+        "Porque 'IV' no es válido en UTF-8"
+      ],
+      "correct_index": 1,
+      "explanation": "En prefijos variables es obligatorio extraer el código de área completo (letras iniciales) o ordenar reglas de mayor a menor especificidad para evitar shadowing."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué distingue a un agente de código estilo Pi (`mp09`) frente a un agente sobrecargado de 40 herramientas?",
+      "options": [
+        "No usa tests unitarios para ahorrar CPU",
+        "Reescribe archivos completos desde cero en cada paso",
+        "Usa un set mínimo de primitivas precisas (lectura, edición quirúrgica, ejecución verificada) más compactación disciplinada de historial",
+        "Ejecuta comandos en paralelo sin locks"
+      ],
+      "correct_index": 2,
+      "explanation": "Minimizar la superficie de herramientas y compactar salidas largas reduce errores de selección de herramientas y preserva la lucidez en sesiones largas."
+    }
+  ]
+}

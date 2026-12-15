@@ -1,0 +1,31 @@
+{
+  "session": "session_03_overflow_context_batch_pad",
+  "title": "Map-Reduce sobre Contextos Gigantes y Padding Seguro",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué usar `padding_side='right'` en generación por lotes con un modelo causal (decoder-only) corrompe las continuaciones de los prompts cortos?",
+      "options": [
+        "Porque Python no permite padding mayor a 4 tokens",
+        "Porque inserta tokens `<PAD>` entre el final real del prompt corto y la posición donde el modelo empieza a predecir el primer token nuevo",
+        "Porque fuerza a usar cuantización int4",
+        "Porque borra los pesos de la capa linear de salida"
+      ],
+      "correct_index": 1,
+      "explanation": "Los modelos auto-regresivos generan a partir del último token de la secuencia alineada; el right-padding deja relleno artificial justo en el extremo donde se continúa generando."
+    },
+    {
+      "id": "q2",
+      "question": "Además de cambiar a `left-padding`, ¿qué cálculo de `position_ids` garantiza equivalencia numérica con inferencia sin padding (`batch=1`) en transformers modernos (RoPE)?",
+      "options": [
+        "Mantener `position_ids = [0, 1, 2, ..., seq_len-1]` contando también los `<PAD>` iniciales",
+        "Invertir `position_ids` de derecha a izquierda",
+        "Calcular `cumsum(attention_mask) - 1` (fijando `0` donde `mask == 0`) para que el primer token real empiece siempre en posición `0`",
+        "Poner todos los `position_ids` iguales a cero"
+      ],
+      "correct_index": 2,
+      "explanation": "Ajustar `position_ids` según la máscara impide que los `<PAD>` a la izquierda desplacen las posiciones reales de los tokens del prompt corto."
+    }
+  ]
+}

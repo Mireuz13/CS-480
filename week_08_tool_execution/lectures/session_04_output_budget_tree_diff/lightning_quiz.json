@@ -1,0 +1,37 @@
+{
+  "status": "ready",
+  "session_id": "week_08_session_04",
+  "topic": "Truncamiento Inteligente de Salidas y Diff Mínimo de Directorios",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_116_truncate_search_tool_output",
+    "ps_109_minimal_directory_tree_diff",
+    "mp05_part2_idempotent_support_tools"
+  ],
+  "questions": [
+    {
+      "id": "w8s4_q1",
+      "question": "Entre `before={'src/a.py':'v1', 'src/b.py':'v1', 'legacy':'txt'}` y `after={'src/a.py':'v1', 'src/b.py':'v2', 'legacy/run.py':'new'}`, ¿cuál es el diff mínimo seguro en ps_109?",
+      "options": [
+        "Borrar todo y crear los 3 archivos desde cero.",
+        "Emitir primero `create_file('legacy/run.py')` y luego `delete_file('legacy')`.",
+        "Emitir 3 operaciones seguras: `delete_file('legacy')` antes de `create_file('legacy/run.py', 'new')`, más `update_file('src/b.py', 'v2')`, dejando `src/a.py` intacto.",
+        "Ignorar `'legacy/run.py'`."
+      ],
+      "correct_index": 2,
+      "explanation": "Omitir archivos idénticos garantiza minimalidad y eliminar el archivo `'legacy'` antes de crear el subárbol `'legacy/run.py'` evita colisiones de archivo/directorio."
+    },
+    {
+      "id": "w8s4_q2",
+      "question": "¿Por qué ps_116 (truncado de salidas de búsqueda) reparte coincidencias por archivo (round-robin) y reserva presupuesto para un footer explícito de omisión?",
+      "options": [
+        "Para evitar que un único archivo ruidoso oculte coincidencias de otros archivos y para informar honestamente al agente que hubo resultados omitidos sin romper `len(output) <= max_chars`.",
+        "Para superar intencionalmente `max_chars` cuando haya muchos resultados.",
+        "Para eliminar el nombre de los archivos en los matches.",
+        "Para ordenar siempre al azar en cada invocación."
+      ],
+      "correct_index": 0,
+      "explanation": "Sin diversidad entre archivos ni aviso explícito de truncamiento, el agente puede concluir erróneamente que solo existían las pocas ocurrencias visibles."
+    }
+  ]
+}

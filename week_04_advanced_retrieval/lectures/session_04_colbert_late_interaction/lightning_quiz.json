@@ -1,0 +1,44 @@
+{
+  "session": "session_04_colbert_late_interaction",
+  "title": "Interacción Tardía (ColBERT MaxSim): Puntuando Token por Token",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Por qué ColBERT Late Interaction supera a un Bi-Encoder de 1 solo vector en documentos largos que cubren varios temas?",
+      "options": [
+        "Porque ColBERT guarda un embedding por cada token del documento `(L_d, d)` y `MaxSim` alinea cada token de la query con su mejor token coincidente en el documento sin promediar ni diluir todo el texto en 1 vector",
+        "Porque ColBERT concatena la query y el documento antes de pasar por el Transformer para calcular atención cruzada completa",
+        "Porque ColBERT descarta los embeddings y usa únicamente conteo exacto de palabras BM25",
+        "Porque ColBERT obliga a que todos los documentos tengan exactamente 10 tokens"
+      ],
+      "correct_index": 0,
+      "explanation": "Al conservar representaciones por token precomputadas offline y aplicar `sum_i max_j cos(q_i, d_j)` al final, cada término específico de la query encuentra su coincidencia exacta dentro de documentos largos sin sufrir dilución por pooling global."
+    },
+    {
+      "id": "q2",
+      "question": "En la fórmula `MaxSim(Q, D) = sum_{i=1..L_q} max_{j=1..L_d} cos(q_i, d_j)`, ¿qué error introduce invertir los ejes (`sum_j max_i`) o reemplazar `max_j` por `mean_j`?",
+      "options": [
+        "Mejora automáticamente el Recall@10 y reduce el consumo de memoria RAM a la mitad",
+        "Sumar sobre los tokens del documento (`j`) premia artificialmente documentos muy largos por pura longitud, y `mean_j` diluye las coincidencias finas promediando tokens irrelevantes",
+        "Convierte el producto punto en distancia euclidiana exacta",
+        "No produce ninguna diferencia matemática mientras `L_q >= 1`"
+      ],
+      "correct_index": 1,
+      "explanation": "`MaxSim` es asimétrico por diseño: por cada necesidad de la consulta (`i`), basta que algún token del documento (`max_j`) la satisfaga altamente, evitando dilución (`mean_j`) y sesgo por longitud del documento (`sum_j`)."
+    },
+    {
+      "id": "q3",
+      "question": "¿Cuál es el principal trade-off de ingeniería de ColBERT al llevarlo a producción y evaluarlo en `mp03_part2_reranking_benchmark`?",
+      "options": [
+        "No permite precomputar ningún vector offline, igual que un Cross-Encoder",
+        "Incrementa significativamente el uso de memoria/almacenamiento al guardar `L_d` vectores por documento en lugar de `1`, lo cual se mitiga proyectando a menor dimensión (ej. `d=128`), cuantizando o aplicándolo como reranker Etapa 2",
+        "Solo puede calcular scores para consultas de exactamente 1 token",
+        "Imposibilita medir Recall@k y MRR sobre qrels"
+      ],
+      "correct_index": 1,
+      "explanation": "Guardar un vector por token multiplica el footprint del índice proporcionalmente a `L_d`; por ello ColBERT combina proyección dimensional, cuantización de bits o reranking sobre candidatos de Etapa 1."
+    }
+  ]
+}

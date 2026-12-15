@@ -1,0 +1,43 @@
+{
+  "session": "session_01_self_consistency_voting",
+  "title": "Self-Consistency, Normalización de Respuestas y Batching",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Según Wang et al. (Table 1, GSM8K), ¿por qué ponderar votos usando la probabilidad conjunta sin normalizar P(r, a | x) rinde peor (59.9%) que el voto mayoritario sin pesos (74.4%)?",
+      "options": [
+        "Porque la librería Python de Counter redondea los flotantes negativos a cero",
+        "Porque multiplicar probabilidades menores que 1 penaliza exponencialmente a razonamientos largos y detallados frente a errores cortos",
+        "Porque el voto mayoritario siempre usa temperatura 0.0 y no genera errores",
+        "Porque la normalización por longitud requiere un segundo modelo juez externo"
+      ],
+      "correct_index": 1,
+      "explanation": "Al sumar log-probabilidades sin dividir por K_i (Ecuación 1 del paper), una respuesta errónea de pocos tokens obtiene mayor probabilidad conjunta que un razonamiento largo correcto."
+    },
+    {
+      "id": "q2",
+      "question": "En un agente con 5 muestras CoT, ¿qué ocurre si votamos directamente sobre el string crudo retornado por cada muestra sin aplicar canonicalización?",
+      "options": [
+        "Mejora el recall gracias a preservar la diversidad estilística del modelo",
+        "Respuestas equivalentes como '$1,250.00' y '1250' dividen votos entre sí y puede ganar una respuesta incorrecta",
+        "El esquema JSON rechaza automáticamente la segunda llamada",
+        "No tiene efecto porque OpenAI siempre retorna floats puros en texto libre"
+      ],
+      "correct_index": 1,
+      "explanation": "Self-consistency requiere marginar sobre la respuesta canónica equivalente (ps_115), no sobre las variaciones superficiales de formato o de razonamiento."
+    },
+    {
+      "id": "q3",
+      "question": "¿Cuál es la principal ventaja ingenieril de agrupar múltiples evaluaciones o candidatos en una sola llamada JSON (ps_094) cuando el problema cabe en un único contexto?",
+      "options": [
+        "Aumenta la entropía de cada token generado individualmente",
+        "Elimina la necesidad de parsear JSON en el cliente",
+        "Amortiza el costo del prompt/sistema compartido y elimina N-1 round-trips de red manteniendo una sola invocación al modelo",
+        "Garantiza matemáticamente 100% de exactitud sin verificar salidas"
+      ],
+      "correct_index": 2,
+      "explanation": "Enviar N items en una sola llamada estructurada paga el prefijo de instrucciones una sola vez y reduce la latencia de red a un único round-trip."
+    }
+  ]
+}

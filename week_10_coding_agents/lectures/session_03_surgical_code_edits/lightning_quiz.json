@@ -1,0 +1,31 @@
+{
+  "session": "session_03_surgical_code_edits",
+  "title": "Edición Quirúrgica de Código sin Destruir Archivos",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Si un patch contiene `old_text` que coincide 3 veces en un archivo y `replace_all` es `False`, ¿qué debe hacer un motor seguro de edición agéntica?",
+      "options": [
+        "Reemplazar solo la primera ocurrencia silenciosamente",
+        "Reemplazar las 3 ocurrencias para asegurar consistencia",
+        "Abortar con error explícito de ambigüedad para que el agente provea más contexto único",
+        "Truncar el archivo hasta la primera ocurrencia"
+      ],
+      "correct_index": 2,
+      "explanation": "Reemplazar a ciegas ante ambigüedad corrompe lugares no intencionados; fallar rápido obliga al agente a incluir líneas vecinas únicas."
+    },
+    {
+      "id": "q2",
+      "question": "¿Por qué las ediciones por lotes (`apply_edits`) deben ejecutarse en memoria antes de persistir el archivo o hacer rollback?",
+      "options": [
+        "Para acelerar la compresión gzip del archivo",
+        "Para garantizar atomicidad: si el tercer edit falla, los dos primeros no dejan el archivo parcialmente mutado",
+        "Porque Python no permite abrir archivos en modo escritura dos veces por minuto",
+        "Para convertir automáticamente espacios en tabs"
+      ],
+      "correct_index": 1,
+      "explanation": "Sin comportamiento todo-o-nada en lotes, un error intermedio deja el código en estado inconsistente difícil de depurar en la siguiente iteración."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "session_id": "week_07_session_01",
+  "topic": "Despacho Seguro de Tool Calls y Generación Automática de JSON Schema",
+  "duration_minutes": 20,
+  "connected_labs": [
+    "ps_021_dispatch_model_tool_call",
+    "ps_101_function_to_tool_spec"
+  ],
+  "questions": [
+    {
+      "id": "w7s1_q1",
+      "question": "Al generar un JSON Schema desde la función Python `def create_ticket(customer_id: str, priority: Literal['low', 'high'], dry_run: bool = False)`, ¿cuál debe ser el contenido correcto de `required` y del tipo de `dry_run`?",
+      "options": [
+        "required=['customer_id', 'priority', 'dry_run'] y dry_run='integer'",
+        "required=['customer_id', 'priority'], priority con enum=['low', 'high'], dry_run con type='boolean' y additionalProperties=False",
+        "required=[] porque Python permite omitir parámetros con kwargs",
+        "required=['customer_id'] solamente, porque Literal nunca es obligatorio"
+      ],
+      "correct_index": 1,
+      "explanation": "Solo los parámetros sin valor por defecto entran en `required`, `Literal` se traduce a `enum`, `bool` debe mapearse antes que `int` a `boolean`, y `additionalProperties=False` bloquea claves alucinadas."
+    },
+    {
+      "id": "w7s1_q2",
+      "question": "¿Por qué el dispatcher seguro de ps_021 jamás debe buscar funciones usando `globals()[name]` ni dejar caer una excepción no controlada por un nombre desconocido?",
+      "options": [
+        "Porque expondría helpers internos o funciones peligrosas del módulo y derribaría el bucle del agente en lugar de devolver un ToolResult con error recuperable ligado al tool_call_id.",
+        "Porque `globals()` solo funciona en Python 2.",
+        "Porque el estándar JSON prohíbe usar diccionarios de registro.",
+        "Porque los nombres de herramienta siempre vienen encriptados."
+      ],
+      "correct_index": 0,
+      "explanation": "Un registro explícito (allowlist) impide ejecución arbitraria y el empaquetado de errores por `tool_call_id` permite que el LLM se recupere dentro de la conversación."
+    }
+  ]
+}

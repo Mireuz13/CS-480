@@ -1,0 +1,31 @@
+{
+  "session": "session_02_activation_steering_serving",
+  "title": "Activation Steering con Hooks y Multi-LoRA Serving vs Merging",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "¿Cuál es la principal causa de que un forward hook de Activation Steering duplique o multiplique accidentalmente su efecto tras varias llamadas de inferencia?",
+      "options": [
+        "Porque NumPy no soporta float64",
+        "No remover el hook en un bloque `try/finally` o context manager al terminar cada pase, acumulando N hooks idénticos sobre la misma capa",
+        "Porque normalization L2 siempre devuelve ceros",
+        "Porque JSON-RPC prohíbe números negativos"
+      ],
+      "correct_index": 1,
+      "explanation": "Cada registro de hook sin limpieza posterior queda activo permanentemente sumando `alpha * v` múltiples veces por cada turno futuro."
+    },
+    {
+      "id": "q2",
+      "question": "Al comparar TIES Model Merging frente a un Router Multi-LoRA (`capstone_honors_weight_space`), ¿cuándo brilla especialmente el Merging frente al Router?",
+      "options": [
+        "Cuando cada adaptador atiende una sola especialidad aislada fácil de clasificar",
+        "Cuando una sola petición combina ambas habilidades simultáneamente (por ejemplo coding/tools + RAG con citas estrictas) o se requiere servir un único modelo estático con cero switching overhead",
+        "Nunca, porque TIES siempre duplica los parámetros en VRAM",
+        "Cuando los dos adaptadores parten de modelos base arquitectónicamente incompatibles"
+      ],
+      "correct_index": 1,
+      "explanation": "Un router solo activa un adaptador por vez (o requiere conmutar), mientras un modelo fusionado unifica habilidades en consultas mixtas sin sobrecarga de despacho."
+    }
+  ]
+}
