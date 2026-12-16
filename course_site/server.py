@@ -7,12 +7,14 @@ no puede escribir código ni correr pruebas en tu computador.
 
 from __future__ import annotations
 
+import base64
 import json
 import mimetypes
 import re
 import secrets
 import shlex
 import shutil
+import sys
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -233,6 +235,8 @@ def srt_to_vtt(text: str) -> str:
 class Handler(BaseHTTPRequestHandler):
     server_version = "CS480Course/1.0"
     state: CourseState  # se asigna al crear el servidor
+    allowed_hosts: tuple[str, ...] = ()
+    password: str = ""
 
     # ---------- utilidades ----------
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - firma de la stdlib
@@ -266,13 +270,38 @@ class Handler(BaseHTTPRequestHandler):
     def _host_ok(self) -> bool:
         host = (self.headers.get("Host") or "").lower()
         port = int(self.server.server_address[1])  # type: ignore[index]
-        allowed = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
-        if host not in allowed:
-            return False
+        local = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+        origins = {f"http://{h}" for h in local}
+        if host not in local:
+            # Acceso por un túnel (por ejemplo desde Colab): solo dominios permitidos.
+            host = host.removesuffix(":443").rstrip(".")
+            if not any(host == d or host.endswith("." + d) for d in self.allowed_hosts):
+                sys.stderr.write(f"Host rechazado: {host!r}\n")
+                return False
+            origins = {f"https://{host}"}
         origin = self.headers.get("Origin")
-        if origin and origin.lower() not in {f"http://{h}" for h in allowed}:
+        if origin and origin.lower() not in origins:
+            sys.stderr.write(f"Origin rechazado: {origin!r} (Host {host!r})\n")
             return False
         return True
+
+    def _auth_ok(self) -> bool:
+        """Con contraseña (modo túnel), cada petición debe traerla por HTTP Basic."""
+        if not self.password:
+            return True
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(header[6:], validate=True).decode("utf-8")
+            except (ValueError, UnicodeDecodeError):
+                decoded = ""
+            if secrets.compare_digest(decoded.partition(":")[2], self.password):
+                return True
+        self.send_response(HTTPStatus.UNAUTHORIZED)
+        self.send_header("WWW-Authenticate", 'Basic realm="CS-480", charset="UTF-8"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
 
     def _api_ok(self) -> bool:
         return secrets.compare_digest(self.headers.get("X-CS480-Token", ""), self.state.token)
@@ -294,6 +323,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if not self._host_ok():
             self._error(HTTPStatus.FORBIDDEN, "Host no permitido")
+            return
+        if not self._auth_ok():
             return
         url = urlsplit(self.path)
         path = url.path
@@ -339,7 +370,12 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self) -> None:
-        if not self._host_ok() or not self._api_ok():
+        if not self._host_ok():
+            self._error(HTTPStatus.FORBIDDEN, "Petición no permitida")
+            return
+        if not self._auth_ok():
+            return
+        if not self._api_ok():
             self._error(HTTPStatus.FORBIDDEN, "Petición no permitida")
             return
         try:
@@ -506,9 +542,24 @@ class Handler(BaseHTTPRequestHandler):
                 remaining -= len(chunk)
 
 
-def make_server(repo: Path, *, port: int, videos_dir: Path | None = None) -> ThreadingHTTPServer:
+def make_server(
+    repo: Path,
+    *,
+    port: int,
+    videos_dir: Path | None = None,
+    allowed_hosts: tuple[str, ...] = (),
+    password: str | None = None,
+) -> ThreadingHTTPServer:
+    """Servidor en 127.0.0.1. ``allowed_hosts`` abre el paso a un túnel y exige contraseña."""
+    hosts = tuple(h.strip().lower().lstrip(".") for h in allowed_hosts if h.strip())
+    if hosts and not password:
+        raise ValueError("Para abrir el sitio por un túnel hace falta una contraseña")
     state = CourseState(repo, videos_dir or repo / "videos")
-    handler = type("BoundHandler", (Handler,), {"state": state})
+    handler = type(
+        "BoundHandler",
+        (Handler,),
+        {"state": state, "allowed_hosts": hosts, "password": password or ""},
+    )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = True
     return server
