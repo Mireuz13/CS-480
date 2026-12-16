@@ -107,14 +107,20 @@
     gfm: true,
     renderer: {
       // El HTML crudo se muestra como texto: los README hablan de <think> y similares.
-      html(token) { return esc(typeof token === "string" ? token : token.text || token.raw || ""); },
+      // Solo se dejan pasar <details>, <summary>, <kbd> y <br> sin atributos (pistas plegables).
+      html(token) {
+        const raw = typeof token === "string" ? token : token.text || token.raw || "";
+        return esc(raw)
+          .replace(/&lt;(\/?)(details|summary|kbd)&gt;/g, "<$1$2>")
+          .replace(/&lt;br\s*\/?&gt;/g, "<br>");
+      },
     },
   });
 
   let mermaidReady = false;
   function initMermaid() {
     if (mermaidReady || !window.mermaid) return;
-    window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict", flowchart: { htmlLabels: false } });
+    window.mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict", flowchart: { htmlLabels: false } });
     mermaidReady = true;
   }
 
@@ -129,6 +135,8 @@
 
   function routeForRepoPath(p) {
     const clean = p.replace(/\/$/, "");
+    // Carpetas ocultas (.agents, .github…) no se sirven: el enlace queda como texto.
+    if (!clean || clean.split("/").some((seg) => seg.startsWith("."))) return null;
     if (S.byPath.has(clean)) return "#/s/" + S.byPath.get(clean).id;
     if (S.modules.has(clean)) return "#/m/" + clean;
     if (clean.endsWith("/README.md")) {
@@ -137,6 +145,7 @@
       if (S.modules.has(dir)) return "#/m/" + dir;
     }
     if (clean.endsWith(".md")) return "#/doc/" + clean;
+    if (clean.endsWith(".ipynb")) return "#/nb/" + clean;
     if (/\.[a-z0-9]{2,5}$/i.test(clean)) return "/files/" + clean;
     return "#/doc/" + clean + "/README.md";
   }
@@ -171,6 +180,7 @@
       if (/^(https?:|mailto:)/i.test(href)) { a.target = "_blank"; a.rel = "noopener noreferrer"; return; }
       if (href.startsWith("#")) { a.removeAttribute("href"); return; }
       const target = routeForRepoPath(resolveRel(basePath, href.split("#")[0].split("?")[0]));
+      if (!target) { a.removeAttribute("href"); a.classList.add("dead-link"); return; }
       a.setAttribute("href", target);
       if (target.startsWith("/files/")) { a.target = "_blank"; a.rel = "noopener"; }
     });
@@ -333,6 +343,7 @@
       if (hash.startsWith("m/")) return await renderModule(hash.slice(2), id);
       if (hash.startsWith("s/")) return await renderStep(hash.slice(2), id);
       if (hash.startsWith("doc/")) return await renderDoc(hash.slice(4), id);
+      if (hash.startsWith("nb/")) return await renderNotebook(hash.slice(3), id);
       return renderHome();
     } catch (err) {
       if (!stale(id)) showError(err);
@@ -445,11 +456,11 @@
         }))));
     }
     if (module.notebooks?.length) {
-      const dir = module.notebooks[0].split("/").slice(0, -1).join("/");
       side.append(h("div", { class: "side-card" }, h("h4", {}, "Notebooks interactivos"),
-        h("p", { style: "margin:0 0 10px;font-size:13px;color:var(--muted)" }, "Para abrirlos con Jupyter en tu computador:"),
-        h("p", { style: "margin:0 0 12px" }, h("code", {}, `uv run --with jupyterlab jupyter lab ${dir}`)),
-        h("ul", {}, module.notebooks.map((n) => h("li", { class: "plain" }, n.split("/").pop())))));
+        h("p", { class: "side-note" }, "Cada notebook explica el tema con ejemplos que puedes ejecutar, y lleva al ejercicio que lo practica."),
+        h("ul", {}, module.notebooks.map((n) => h("li", {},
+          h("a", { href: "#/nb/" + n.path }, n.title.replace(/^Notebook\s+[\w·]+\s+·\s+/, "")),
+          n.exercise && S.byId.has(`${module.id}/${n.exercise}`) ? h("small", {}, "Practica: " + S.byId.get(`${module.id}/${n.exercise}`).title) : null)))));
     }
     if (module.kind === "exam") {
       side.append(h("div", { class: "side-card" }, h("h4", {}, "Notas de solución"),
@@ -722,6 +733,9 @@
           step.stack ? h("span", { class: "pill" }, step.stack) : null),
         modeHints[step.mode] ? h("p", { style: "color:var(--yellow);font-size:14px;margin:12px 0 0" }, modeHints[step.mode]) : null,
         step.exam ? h("p", { style: "color:var(--yellow);font-size:14px;margin:12px 0 0" }, "Tienes 15 minutos. No abras la solución durante el intento.") : null),
+      step.notebook ? h("a", { class: "nb-link", href: "#/nb/" + step.notebook.path },
+        h("span", { class: "nb-icon", "aria-hidden": "true" }, "📓"),
+        h("span", {}, h("b", {}, "Notebook de la lección"), h("small", {}, step.notebook.title))) : null,
       renderMarkdown(data.readme, step.path, { dark: true }));
     const metaList = learn.querySelector(".md > ul:first-of-type");
     if (metaList && metaList.children.length === 1 && /^\s*Semana:/.test(metaList.textContent)) metaList.remove();
@@ -960,6 +974,48 @@
     setCrumbs([{ label: "Inicio", href: "#/" }, ...(module ? [{ label: module.title, href: "#/m/" + module.id }] : []), { label: doc.path.split("/").pop() }]);
     app.innerHTML = "";
     app.append(h("div", { class: "page" }, h("div", { class: "eyebrow", style: "margin-bottom:12px" }, doc.path), h("div", { class: "doc-card" }, renderMarkdown(doc.markdown, base))));
+  }
+
+  // ------------------------------------------------------------------ notebook (solo lectura)
+  async function renderNotebook(path, routeId) {
+    refreshChrome(null);
+    const nb = await api("/api/notebook?path=" + encodeURIComponent(path));
+    if (stale(routeId)) return;
+    const base = nb.path.split("/").slice(0, -1).join("/");
+    const module = S.course.modules.find((m) => m.id === nb.module) || S.course.modules.find((m) => nb.path.startsWith(m.path + "/"));
+    setCrumbs([{ label: "Inicio", href: "#/" }, ...(module ? [{ label: module.title, href: "#/m/" + module.id }] : []), { label: nb.title }]);
+    const exercise = nb.exercise ? S.byId.get(nb.exercise) : null;
+    const actions = h("div", { class: "nb-actions" },
+      exercise ? h("a", { class: "btn primary", href: "#/s/" + exercise.id }, "Ir al ejercicio →") : null,
+      nb.colab ? h("a", { class: "btn ghost", href: nb.colab, target: "_blank", rel: "noopener noreferrer" }, "Abrir en Colab ↗") : null);
+    const cells = h("div", { class: "nb-cells" });
+    let count = 0;
+    nb.cells.forEach((cell, i) => {
+      if (cell.type === "markdown") {
+        // El botón de Colab del notebook ya está arriba; su título también.
+        let src = cell.source.replace(/<a\s+href="https:\/\/colab\.research\.google\.com[^"]*"[^>]*>\s*<img[^>]*>\s*<\/a>/g, "");
+        if (i === 0) src = src.replace(/^\s*#\s+(.+)\n?/, (m, t) => (t.trim() === nb.title ? "" : m));
+        if (src.trim()) cells.append(h("div", { class: "nb-cell nb-md" }, renderMarkdown(src, base, { dark: true })));
+        return;
+      }
+      count += 1;
+      const code = h("code", {});
+      highlightInto(code, cell.source, "python");
+      cells.append(h("div", { class: "nb-cell nb-code" },
+        h("div", { class: "nb-prompt" }, `[${count}]`),
+        h("div", { class: "nb-body" },
+          h("pre", { class: "cm-s-cs480" }, code),
+          ...cell.outputs.map((out) => h("pre", { class: "nb-out" }, out)))));
+    });
+    app.innerHTML = "";
+    app.append(h("div", { class: "page nb-page" },
+      h("div", { class: "eyebrow" }, module ? module.title : "Notebook"),
+      h("h1", { class: "nb-title" }, nb.title),
+      h("p", { class: "nb-intro" }, "Vista de solo lectura. Para ejecutar las celdas, ábrelo con Jupyter en tu computador o en Colab."),
+      h("p", { class: "nb-cmd" }, h("code", {}, `uv run --with jupyterlab jupyter lab ${nb.folder || base}`)),
+      actions,
+      cells,
+      exercise ? h("div", { class: "nb-actions bottom" }, h("a", { class: "btn primary", href: "#/s/" + exercise.id }, "Ir al ejercicio: " + exercise.title + " →")) : null));
   }
 
   // ------------------------------------------------------------------ arranque

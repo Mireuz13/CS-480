@@ -181,6 +181,46 @@ def load_video_links(repo: Path) -> dict[str, str]:
     }
 
 
+_NB_ROW = re.compile(
+    r"\|\s*\[(?P<title>[^\]]+)\]\(\./(?P<file>[^)\s]+\.ipynb)\)\s*\|"
+    r"(?:\s*\[`?(?P<exercise>[^`\]]+)`?\]\(\.\./[^)]*\)\s*\|)?"
+    r"(?:\s*\[[^\]]*\]\((?P<colab>https://colab\.research\.google\.com/[^)\s]+)\))?"
+)
+
+
+def parse_notebooks(repo: Path, week_dir: str) -> list[dict[str, str]]:
+    """Notebooks del módulo con su título y el ejercicio que practican.
+
+    Lee la tabla de ``notebooks/README.md`` cuando existe; los ``.ipynb`` que no
+    aparezcan ahí se agregan con su nombre de archivo como título.
+    """
+    nb_dir = repo / week_dir / "notebooks"
+    if not nb_dir.is_dir():
+        return []
+    files = {p.name for p in nb_dir.glob("*.ipynb")}
+    found: dict[str, dict[str, str]] = {}
+    readme = nb_dir / "README.md"
+    if readme.is_file():
+        for m in _NB_ROW.finditer(readme.read_text(encoding="utf-8")):
+            name = m.group("file")
+            if name not in files or name in found:
+                continue
+            found[name] = {
+                "path": f"{week_dir}/notebooks/{name}",
+                "title": m.group("title").strip(),
+                "exercise": (m.group("exercise") or "").strip(),
+                "colab": m.group("colab") or "",
+            }
+    for name in sorted(files - found.keys()):
+        found[name] = {
+            "path": f"{week_dir}/notebooks/{name}",
+            "title": name,
+            "exercise": "",
+            "colab": "",
+        }
+    return sorted(found.values(), key=lambda nb: nb["path"])
+
+
 def build_catalog(repo: Path) -> dict[str, Any]:
     """Estructura completa del curso lista para servir como JSON."""
     manifest = json.loads((repo / MANIFEST).read_text(encoding="utf-8"))
@@ -253,12 +293,14 @@ def build_catalog(repo: Path) -> dict[str, Any]:
                 )
             )
 
-        notebooks_dir = week_path / "notebooks"
-        notebooks = (
-            sorted(f"{week_dir}/notebooks/{p.name}" for p in notebooks_dir.glob("*.ipynb"))
-            if notebooks_dir.is_dir()
-            else []
-        )
+        notebooks = parse_notebooks(repo, week_dir)
+        nb_by_exercise = {nb["exercise"]: nb for nb in notebooks if nb.get("exercise")}
+        for lesson in lessons:
+            for step in lesson.steps:
+                short = step.meta.get("short")
+                if step.kind == "exercise" and short in nb_by_exercise:
+                    nb = nb_by_exercise[short]
+                    step.meta["notebook"] = {"path": nb["path"], "title": nb["title"]}
         guides = sorted(
             f"{week_dir}/{p.name}" for p in week_path.glob("*.md") if p.name != "README.md"
         )

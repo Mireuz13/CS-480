@@ -11,13 +11,14 @@ import json
 import mimetypes
 import re
 import secrets
+import shlex
 import shutil
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .catalog import build_catalog, load_video_links, step_index
 from .runner import run_tests
@@ -136,15 +137,18 @@ class CourseState:
                 subs = candidate.with_suffix(".srt").is_file()
                 return {
                     "type": "file",
-                    "url": f"/media/video/{slug}.mp4",
-                    "subs": f"/media/subs/{slug}.vtt" if subs else None,
+                    "url": f"/media/video/{quote(slug)}.mp4",
+                    "subs": f"/media/subs/{quote(slug)}.vtt" if subs else None,
                 }
         link = load_video_links(self.repo).get(slug)
         if link:
             return {"type": "link", "url": link, "embed": youtube_embed(link)}
         return {
             "type": "none",
-            "command": f"uv run python -m tools.lecture_video.cli --session {step['path']} --out videos",
+            "command": (
+                "uv run python -m tools.lecture_video.cli "
+                f"--session {shlex.quote(str(step['path']))} --out videos"
+            ),
             "expected": f"videos/{slug}.mp4",
         }
 
@@ -160,6 +164,23 @@ class CourseState:
                 return candidate
         return None
 
+    def notebook_info(self, rel: str) -> dict[str, Any]:
+        """Título, enlace a Colab y ejercicio conectado de un notebook del catálogo."""
+        for module in self.catalog["modules"]:
+            for nb in module.get("notebooks", []):
+                if nb["path"] == rel:
+                    exercise = f"{module['id']}/{nb['exercise']}" if nb["exercise"] else ""
+                    if exercise and exercise not in self.steps:
+                        exercise = ""
+                    return {
+                        "title": nb["title"],
+                        "colab": nb["colab"],
+                        "exercise": exercise,
+                        "module": module["id"],
+                        "folder": str(Path(rel).parent),
+                    }
+        return {"title": Path(rel).name, "colab": "", "exercise": "", "module": "", "folder": ""}
+
     # ---------- archivos del repo ----------
     def safe_repo_file(self, rel: str) -> Path | None:
         rel = unquote(rel).lstrip("/")
@@ -173,6 +194,30 @@ class CourseState:
         if target.name == ".env" or target.name.startswith(".env"):
             return None
         return target
+
+
+def _text(value: Any) -> str:
+    return "".join(value) if isinstance(value, list) else str(value or "")
+
+
+def notebook_cells(path: Path) -> list[dict[str, Any]]:
+    """Celdas de un .ipynb para mostrarlo en modo lectura (sin ejecutar nada)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    cells: list[dict[str, Any]] = []
+    for cell in data.get("cells", []):
+        kind = cell.get("cell_type")
+        if kind not in {"markdown", "code"}:
+            continue
+        outputs: list[str] = []
+        for out in cell.get("outputs", []) if kind == "code" else []:
+            if out.get("output_type") == "stream":
+                outputs.append(_text(out.get("text")))
+            elif out.get("output_type") == "error":
+                outputs.append(f"{out.get('ename', 'Error')}: {out.get('evalue', '')}")
+            elif "text/plain" in out.get("data", {}):
+                outputs.append(_text(out["data"]["text/plain"]))
+        cells.append({"type": kind, "source": _text(cell.get("source")), "outputs": outputs})
+    return cells
 
 
 def youtube_embed(url: str) -> str | None:
@@ -267,14 +312,14 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._file(target)
             elif path.startswith("/media/video/"):
-                slug = path[len("/media/video/") :].removesuffix(".mp4")
+                slug = unquote(path[len("/media/video/") :]).removesuffix(".mp4")
                 target = self.state.video_file(slug, ".mp4")
                 if target is None:
                     self._error(404, "Video no encontrado")
                 else:
                     self._file(target, ranged=True)
             elif path.startswith("/media/subs/"):
-                slug = path[len("/media/subs/") :].removesuffix(".vtt")
+                slug = unquote(path[len("/media/subs/") :]).removesuffix(".vtt")
                 target = self.state.video_file(slug, ".srt")
                 if target is None:
                     self._error(404, "Subtítulos no encontrados")
@@ -349,6 +394,12 @@ class Handler(BaseHTTPRequestHandler):
                     "markdown": target.read_text(encoding="utf-8"),
                 }
             )
+        elif path == "/api/notebook":
+            target = st.safe_repo_file(q.get("path", ""))
+            if target is None or target.suffix != ".ipynb":
+                raise LookupError("Notebook no disponible")
+            rel = str(target.relative_to(st.repo))
+            self._json({"path": rel, "cells": notebook_cells(target), **st.notebook_info(rel)})
         else:
             self._error(404, "Ruta de API desconocida")
 

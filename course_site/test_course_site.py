@@ -210,3 +210,66 @@ def test_no_acepta_pasos_ni_archivos_fuera_del_curso(server: tuple[str, str, Pat
     lecture = _call(base, "/api/lecture?id=week_00_demo/lectures/session_01_hola", token)[1]
     assert lecture["video"]["type"] == "none"
     assert "session_01_hola" in lecture["video"]["command"]
+
+
+def test_notebooks_y_videos_quedan_conectados(mini_repo: Path) -> None:
+    week = mini_repo / "week_00_demo"
+    (week / "notebooks").mkdir()
+    (week / "notebooks" / "01_sumar.ipynb").write_text(
+        json.dumps(
+            {
+                "cells": [
+                    {"cell_type": "markdown", "source": ["# Sumar\n", "Texto"]},
+                    {
+                        "cell_type": "code",
+                        "source": "print(1 + 1)",
+                        "outputs": [{"output_type": "stream", "text": ["2\n"]}],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    (week / "notebooks" / "README.md").write_text(
+        "| Notebook | Ejercicio | Colab |\n|---|---|---|\n"
+        "| [Notebook 01 · Sumar](./01_sumar.ipynb) | [`ex_01_sumar`](../ex_01_sumar/) "
+        "| [Abrir en Colab](https://colab.research.google.com/github/a/b/blob/main/x.ipynb) |\n",
+        encoding="utf-8",
+    )
+    # Una clase cuya carpeta tiene un espacio, con su video local.
+    manifest_file = mini_repo / "docs" / "course_manifest.json"
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    manifest["weeks"][0]["lectures"].append({"dir": "session_02_con espacio", "title": "Dos"})
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+    lecture = week / "lectures" / "session_02_con espacio"
+    lecture.mkdir()
+    (lecture / "slides_and_whiteboard.md").write_text("# Clase 2\n")
+    (mini_repo / "videos").mkdir()
+    (mini_repo / "videos" / "session_02_con espacio.mp4").write_bytes(b"video-de-prueba")
+
+    catalog = build_catalog(mini_repo)
+    (nb,) = catalog["modules"][0]["notebooks"]
+    assert nb["title"] == "Notebook 01 · Sumar" and nb["exercise"] == "ex_01_sumar"
+    assert nb["colab"].startswith("https://colab.research.google.com/")
+    step = step_index(catalog)["week_00_demo/ex_01_sumar"]
+    assert step["notebook"]["path"] == "week_00_demo/notebooks/01_sumar.ipynb"
+
+    srv = make_server(mini_repo, port=0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    token = srv.RequestHandlerClass.state.token  # type: ignore[attr-defined]
+    try:
+        status, data = _call(base, "/api/notebook?path=" + urllib.parse.quote(nb["path"]), token)
+        assert status == 200 and data["exercise"] == "week_00_demo/ex_01_sumar"
+        assert [c["type"] for c in data["cells"]] == ["markdown", "code"]
+        assert data["cells"][1]["outputs"] == ["2\n"]
+        assert _call(base, "/api/notebook?path=week_00_demo/README.md", token)[0] == 404
+
+        lecture_id = urllib.parse.quote("week_00_demo/lectures/session_02_con espacio")
+        video = _call(base, "/api/lecture?id=" + lecture_id, token)[1]["video"]
+        assert video["type"] == "file" and " " not in video["url"]
+        with urllib.request.urlopen(base + video["url"], timeout=10) as res:
+            assert res.read() == b"video-de-prueba"
+    finally:
+        srv.shutdown()
+        srv.server_close()

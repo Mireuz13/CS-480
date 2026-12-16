@@ -20,6 +20,9 @@ Opciones: `--port 9000`, `--no-browser`, `--videos <carpeta>`.
   `uv run python -m tools.lecture_video.cli --session <carpeta de la sesión> --out videos`,
   o si agregas su enlace en `course_site/video_links.json`. Si no hay, la clase
   muestra el comando para generarlo.
+- **Notebooks:** si un módulo tiene `notebooks/README.md`, cada notebook se
+  conecta con su ejercicio: el ejercicio lo enlaza y el notebook se lee en el
+  sitio (solo lectura), con su botón de Colab y el comando de Jupyter local.
 - **Progreso:** se guarda en `.cs480_local/` (ignorado por git). Bórralo para
   empezar de cero.
 - **Seguridad:** el servidor escucha solo en `127.0.0.1` y exige un token por
