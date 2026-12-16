@@ -31,6 +31,7 @@
   --mono: "Suisse Int'l Mono", "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --topbar-h: 56px;
   --bottombar-h: 60px;
+  --stepper-h: 52px;
   color-scheme: dark;
 }
 
@@ -445,6 +446,51 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .nb-body pre.nb-out { margin-top: 6px; background: #050507; color: #c7cbe4; white-space: pre-wrap; }
 
 /* ---------- Pantallas angostas ---------- */
+/* ---------- Lección paso a paso ---------- */
+.paso-stepper {
+  position: fixed; top: var(--topbar-h); left: 0; right: 0; height: var(--stepper-h); z-index: 15;
+  background: #08080c; border-bottom: 1px solid var(--navy-line); overflow-x: auto; scrollbar-width: thin;
+}
+.paso-track { display: flex; gap: 4px; align-items: center; height: 100%; padding: 0 14px; width: max-content; min-width: 100%; justify-content: center; }
+.paso-chip {
+  display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px;
+  color: var(--muted-dark); text-decoration: none; font-size: 13px; white-space: nowrap; border: 1px solid transparent;
+}
+.paso-chip:hover { color: var(--white); border-color: var(--navy-line); }
+.paso-chip .n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-3); color: #dfe3f5; font-weight: 700; font-size: 12px; }
+.paso-chip .t { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.paso-chip .t code { font-size: 12px; color: inherit; }
+.paso-chip.done .n { background: var(--green); color: #000; }
+.paso-chip.current { border-color: var(--yellow); color: var(--white); background: #15150f; }
+.paso-chip.current .n { background: var(--yellow); color: #000; }
+.paso-chip.final .t { font-weight: 700; }
+.workspace.with-stepper { top: calc(var(--topbar-h) + var(--stepper-h)); }
+
+.paso-page { max-width: 920px; margin: 0 auto; padding: calc(var(--stepper-h) + 26px) 24px calc(var(--bottombar-h) + 48px); }
+.paso-page > .eyebrow { color: var(--yellow); }
+.paso-title { font-size: 28px; margin: 8px 0 6px; line-height: 1.25; }
+.paso-title code { font-size: 0.9em; }
+.paso-num { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.paso-hint { color: var(--muted); margin: 0 0 8px; font-size: 14.5px; }
+.paso-md .md { font-size: 15.5px; }
+.paso-md .md > :first-child { margin-top: 0; }
+.paso-cell { border: 1px solid var(--navy-line); border-radius: var(--radius); background: var(--editor); overflow: hidden; margin: 12px 0 22px; }
+.paso-cell.check { border-color: #4a4320; }
+.paso-cell-head { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-bottom: 1px solid var(--navy-line); background: #0c0c12; font-size: 12.5px; color: var(--muted-dark); }
+.paso-cell.check .paso-cell-head { background: #14120a; }
+.paso-cell-head .spacer { flex: 1; }
+.paso-cell-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11.5px; }
+.paso-cell.check .paso-cell-label { color: var(--yellow); }
+.paso-cell .CodeMirror { height: auto; font-family: var(--mono); font-size: 14px; line-height: 1.55; }
+.paso-out { border-top: 1px solid var(--navy-line); background: #050507; padding: 10px 14px; max-height: 380px; overflow: auto; color: #c7cbe4; font-size: 13px; }
+.paso-out pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; }
+.paso-out pre + pre { margin-top: 8px; }
+.paso-out pre.err { color: var(--red-soft); }
+.paso-out pre.quiet { color: var(--muted); font-style: italic; }
+.paso-verdict { font-weight: 700; margin-bottom: 8px; font-family: var(--sans); font-size: 14px; }
+.paso-verdict.ok { color: var(--green-soft); }
+.paso-verdict.fail { color: var(--red-soft); }
+
 @media (max-width: 980px) {
   .hero-inner, .layout-2 { grid-template-columns: minmax(0, 1fr); }
   .topbar-progress .bar { width: 70px; }
@@ -506,3 +552,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .md details > summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: var(--yellow); }
 .md details[open] { padding-bottom: 6px; }
 .md kbd { background: var(--navy-3); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 0.85em; }
+
+@media (max-width: 640px) {
+  .paso-track { justify-content: flex-start; }
+  .paso-chip .t { display: none; }
+  .paso-chip.current .t { display: inline; }
+  .paso-page { padding-left: 14px; padding-right: 14px; }
+  .paso-title { font-size: 23px; }
+  .paso-cell-head .kbd-hint { display: none; }
+}

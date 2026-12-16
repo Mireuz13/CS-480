@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from course_site.catalog import build_catalog, exam_after_week, expand_connected_labs, step_index
+from course_site.pasos import guided_steps, run_snippet
 from course_site.runner import parse_junit
 from course_site.server import make_server, srt_to_vtt
 
@@ -331,3 +332,109 @@ def test_modo_tunel_con_host_exacto(mini_repo: Path) -> None:
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+# ---------------------------------------------------------------- lecciones paso a paso
+def _md(text: str) -> dict:
+    return {"type": "markdown", "source": text}
+
+
+def _code(text: str) -> dict:
+    return {"type": "code", "source": text, "outputs": []}
+
+
+def test_notebook_se_parte_en_pasos() -> None:
+    cells = [
+        _md("# Notebook 01 · Demo\n\n[Colab](x)"),
+        _code("# ⚙️ Preparación\nimport subprocess"),
+        _md("## Bienvenida 👋\nCómo usar Jupyter"),
+        _md("## 1. Sumar\nMira:"),
+        _code("print(1 + 1)"),
+        _md("Texto que cierra el paso 1.\n\n## ✍️ Tu turno 1\nEscribe doble(n)"),
+        _code("def doble(n):\n    pass"),
+        _code("assert doble(2) == 4\nprint('ok')"),
+        _md("## 🏁 Ahora el ejercicio real\nAbre starter.py"),
+        _code("import subprocess"),
+    ]
+    steps = guided_steps(cells)
+    assert [s["title"] for s in steps] == ["Sumar", "Tu turno 1"]
+    first, second = steps
+    assert [c["type"] for c in first["cells"]] == ["markdown", "code", "markdown"]
+    assert first["cells"][2]["source"] == "Texto que cierra el paso 1."
+    assert [c.get("check") for c in second["cells"] if c["type"] == "code"] == [False, True]
+    assert len({c["key"] for s in steps for c in s["cells"] if c["type"] == "code"}) == 3
+
+
+def test_celda_corre_despues_de_las_anteriores() -> None:
+    ok = run_snippet(["x = 20", "print('callado')"], "print(x + 1)")
+    assert ok == {**ok, "ok": True, "output": "21\n", "error": ""}
+    fail = run_snippet(["def doble(n):\n    pass"], "y = 1\nassert doble(2) == 4, doble(2)")
+    assert not fail["ok"] and fail["error"].startswith("Línea 2: assert doble(2) == 4")
+    assert "AssertionError: None" in fail["error"]
+    # Un error en una celda anterior no impide correr la actual.
+    assert run_snippet(["1 / 0"], "print('sigo')")["output"] == "sigo\n"
+    # `await` suelto, como en Jupyter.
+    awaited = run_snippet(["import asyncio"], "await asyncio.sleep(0)\nprint('listo')")
+    assert awaited["ok"] and awaited["output"] == "listo\n"
+    syntax = run_snippet([], "def f(:\n    pass")
+    assert not syntax["ok"] and "SyntaxError" in syntax["error"]
+    assert "EOFError" in run_snippet([], "input()")["error"]
+    slow = run_snippet([], "while True:\n    pass", timeout=1)
+    assert slow["timed_out"] and not slow["ok"]
+
+
+def test_lecciones_del_modulo_00_se_resuelven_paso_a_paso() -> None:
+    """Con la solución que muestra cada "Tu turno", todas sus comprobaciones pasan."""
+    from course_site.server import notebook_cells
+
+    folder = REPO / "week_00_python_from_zero" / "notebooks"
+    if not folder.is_dir():
+        pytest.skip("sin módulo 00")
+    notebook = folder / "01_primer_programa.ipynb"
+    steps = guided_steps(notebook_cells(notebook))
+    assert len(steps) >= 4
+    prelude: list[str] = []
+    for step in steps:
+        cells = step["cells"]
+        for i, cell in enumerate(cells):
+            if cell["type"] != "code":
+                continue
+            code = cell["source"]
+            nxt = cells[i + 1] if i + 1 < len(cells) else None
+            if nxt and nxt["type"] == "markdown" and "```python" in nxt["source"]:
+                solved = nxt["source"].split("```python\n", 1)[1].split("```", 1)[0]
+                if cell["check"] is False and "pass" in code:
+                    # sin resolver, la comprobación que sigue falla
+                    unsolved = cells[i + 2]["source"]
+                    assert not run_snippet([*prelude, code], unsolved)["ok"]
+                code = solved
+            result = run_snippet(prelude, code)
+            if cell["check"]:
+                assert result["ok"], (step["title"], result)
+            prelude.append(code)
+
+
+def test_api_de_pasos_corre_y_guarda(server: tuple[str, str, Path]) -> None:
+    base, token, repo = server
+    status, res = _call(base, "/api/snippet", token, {"prelude": ["a = 2"], "code": "print(a * 3)"})
+    assert status == 200 and res["output"] == "6\n"
+    assert _call(base, "/api/snippet", token, {"code": 5})[0] == 400
+    assert _call(base, "/api/snippet", None, {"code": "print(1)"})[0] == 403
+    nb = repo / "week_00_demo" / "notebooks"
+    nb.mkdir(exist_ok=True)
+    (nb / "01.ipynb").write_text(json.dumps({"cells": []}), encoding="utf-8")
+    body = {
+        "notebook": "week_00_demo/notebooks/01.ipynb",
+        "cells": {"abc": "x = 1"},
+        "done": [0, 2],
+    }
+    status, saved = _call(base, "/api/pasos", token, {**body, "last": 3})
+    assert status == 200 and saved == {"cells": {"abc": "x = 1"}, "done": [0, 2], "last": 3}
+    status, data = _call(base, "/api/notebook?path=week_00_demo/notebooks/01.ipynb", token)
+    assert data["saved"]["cells"] == {"abc": "x = 1"} and data["steps"] == []
+    cleared = _call(
+        base, "/api/pasos", token, {"notebook": body["notebook"], "cells": {"abc": None}}
+    )
+    assert cleared[1]["cells"] == {}
+    bad = {"notebook": "week_00_demo/README.md", "cells": {}}
+    assert _call(base, "/api/pasos", token, bad)[0] == 404
