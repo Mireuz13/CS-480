@@ -1,0 +1,44 @@
+{
+  "session": "session_02_decisions_loops_functions",
+  "title": "Decidir, Repetir y Empaquetar: if, Bucles y Funciones",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Tu código revisa primero if nota >= 4.0: return \"suficiente\" y después elif nota >= 6.0: return \"muy bueno\". ¿Qué devuelve con nota = 6.5?",
+      "options": [
+        "\"muy bueno\"",
+        "\"suficiente\"",
+        "Ambos textos",
+        "Un error de sintaxis"
+      ],
+      "correct_index": 1,
+      "explanation": "Se ejecuta solo el primer bloque cuya condición es verdadera. 6.5 >= 4.0 ya es verdadero, así que nunca llega a revisar >= 6.0. Ordena las condiciones de la más exigente a la menos."
+    },
+    {
+      "id": "q2",
+      "question": "¿Qué números recorre for i in range(1, 4)?",
+      "options": [
+        "1, 2, 3, 4",
+        "0, 1, 2, 3",
+        "1, 2, 3",
+        "2, 3, 4"
+      ],
+      "correct_index": 2,
+      "explanation": "range(inicio, fin) parte en inicio y se detiene antes de fin: el 4 no se incluye."
+    },
+    {
+      "id": "q3",
+      "question": "Con def precio_final(precio, iva=0.19, descuento=0.0), ¿qué hace la llamada precio_final(1000, descuento=0.5)?",
+      "options": [
+        "Usa iva=0.5 porque es el segundo valor",
+        "Da error porque falta el iva",
+        "Usa iva=0.19 (valor por defecto) y descuento=0.5",
+        "Ignora el descuento porque no se entregó el iva"
+      ],
+      "correct_index": 2,
+      "explanation": "Los argumentos por nombre (descuento=0.5) eligen exactamente qué parámetro cambiar; los demás conservan su valor por defecto."
+    }
+  ]
+}

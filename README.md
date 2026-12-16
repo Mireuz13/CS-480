@@ -4,6 +4,7 @@
 
 ## Panorama del Curso
 
+- **Punto de Partida para Principiantes (`Módulo 00`):** 12 ejercicios + 1 mini-proyecto para quien **nunca ha programado** (terminal, variables, `if`, bucles, funciones, listas, diccionarios, errores, clases y archivos), hasta el nivel que supone el Módulo 0A.
 - **Nivelación Intensiva (`Módulos 0A–0C`):** 38 ejercicios prácticos (Maestría en Python idiomático, Algoritmos/DSA aplicados a agentes y Stack Técnico con Pydantic, `httpx`, SSE, `numpy`, SQLite y Tokenizers).
 - **Núcleo de Ingeniería (`Semanas 1–15` · Unidades I–VI):** 126 *Problem Sets* (`implement`, `debug`, `optimize`, `repair session`, `agent loop`), 11 *Machine Problems* incrementales (`MP1`–`MP10`) y 3 *Mini-Labs* (MCP Sandboxed, Seguridad/Costo y Workers Distribuidos).
 - **Extensión de Posgrado (`Semanas 16–18` · Unidad VII):** 6 laboratorios avanzados de Post-Entrenamiento (LoRA desde cero, destilación SFT con *loss masking*, QLoRA, GRPO con recompensas verificables, *Task Vectors / TIES Merging* y *Activation Steering*), `MP11` (*Multi-Harness RL*) y *Honors Capstone*.
@@ -25,6 +26,7 @@ uv run python scripts/check_progress.py
 uv run pytest week_01_model_apis/ps_001_parse_model_json/test_solution.py -v
 ```
 
+- **¿Nunca has programado?** Empieza por **[`week_00_python_from_zero/`](./week_00_python_from_zero/README.md)** y su **[guía de terminal e instalación](./week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md)** (desde "qué es programar" hasta tu primera prueba en verde). Si prefieres aprender en el navegador, usa sus **[notebooks interactivos](./week_00_python_from_zero/notebooks/README.md)** (se abren en Google Colab); el Módulo 0A también tiene los **[suyos](./week_00a_python_mastery/notebooks/README.md)**.
 - **¿Eres estudiante?** Empieza aquí: **[`docs/STUDENT_GUIDE.md`](./docs/STUDENT_GUIDE.md)** (configuración en 1 minuto para **Antigravity** y **VS Code**, ritual de estudio y uso del Tutor Socrático).
 - **¿Cómo ver las Cápsulas Teóricas de 20 min en OpenMAIC?** Guía paso a paso: **[`docs/OPENMAIC_GUIDE.md`](./docs/OPENMAIC_GUIDE.md)** (cada semana incluye sus sesiones en `<semana>/lectures/`).
 - **¿Vas a leer los papers de la semana?** Revisa el índice y preguntas guía: **[`readings/README.md`](./readings/README.md)**.
@@ -54,6 +56,7 @@ cs480-agentic-engineering/
 ├── scripts/
 │   ├── check_progress.py            # Dashboard CLI de progreso del estudiante y cobertura del curso
 │   └── scaffold_course.py           # Generador idempotente del árbol de directorios
+├── week_00_python_from_zero/        # Módulo 00: Python desde cero para principiantes (12 ejercicios + MP0)
 ├── week_00a_python_mastery/         # Módulo 0A: 12 ejercicios de Python avanzado (stdlib)
 ├── week_00b_algorithms_dsa/         # Módulo 0B: 12 algoritmos fundamentales para agentes (stdlib)
 ├── week_00c_stack_warmup/           # Módulo 0C: 14 ejercicios del stack técnico

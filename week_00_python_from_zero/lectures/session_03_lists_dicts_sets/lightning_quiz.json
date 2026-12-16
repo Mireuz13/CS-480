@@ -1,0 +1,44 @@
+{
+  "session": "session_03_lists_dicts_sets",
+  "title": "Guardar Muchos Datos: Listas, Diccionarios, Conjuntos y la Trampa del Alias",
+  "duration_minutes": 2,
+  "status": "ready",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "a = [1, 2]; b = a; b.append(3). ¿Cuánto vale a?",
+      "options": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]",
+        "Error, porque a y b no pueden ser la misma lista"
+      ],
+      "correct_index": 1,
+      "explanation": "b = a no crea una copia: a y b son dos etiquetas para la misma lista. Para copiar usa list(a) o a.copy()."
+    },
+    {
+      "id": "q2",
+      "question": "conteo = {} y luego conteo[\"sol\"] = conteo[\"sol\"] + 1. ¿Qué pasa?",
+      "options": [
+        "conteo queda {\"sol\": 1}",
+        "conteo queda {\"sol\": 0}",
+        "Se lanza KeyError porque \"sol\" todavía no es una clave",
+        "Python crea la clave con valor None"
+      ],
+      "correct_index": 2,
+      "explanation": "Leer una clave que no existe lanza KeyError. El patrón seguro es conteo.get(\"sol\", 0) + 1."
+    },
+    {
+      "id": "q3",
+      "question": "¿Qué devuelve set(\"banana\") & set(\"ana\")?",
+      "options": [
+        "{\"a\", \"n\"}",
+        "{\"b\"}",
+        "\"ana\"",
+        "{\"b\", \"a\", \"n\"}"
+      ],
+      "correct_index": 0,
+      "explanation": "set elimina repetidos: set(\"banana\") es {b, a, n} y set(\"ana\") es {a, n}. El operador & deja solo lo que está en ambos."
+    }
+  ]
+}

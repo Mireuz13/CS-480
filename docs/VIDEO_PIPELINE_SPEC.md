@@ -1,7 +1,7 @@
 # Especificación: Pipeline Local de Videos de 20 Minutos (`tools/lecture_video/`)
 
 ## Objetivo
-Construir un pipeline 100 % local en Python (`>= 3.11`, tipado estricto con `from __future__ import annotations`) dentro de `tools/lecture_video/` para convertir cualquiera de las **77 cápsulas OpenMAIC** de CS-480 (`<semana>/lectures/session_XX_.../`) en un video educativo **1920x1080 `.mp4` (H.264 + AAC) con subtítulos `.srt`** y **dos voces neuronales en español** (*Profesor Senior* y *Mateo · Estudiante Escéptico*), usando:
+Construir un pipeline 100 % local en Python (`>= 3.11`, tipado estricto con `from __future__ import annotations`) dentro de `tools/lecture_video/` para convertir cualquiera de las **81 cápsulas OpenMAIC** de CS-480 (`<semana>/lectures/session_XX_.../`) en un video educativo **1920x1080 `.mp4` (H.264 + AAC) con subtítulos `.srt`** y **dos voces neuronales en español** (*Profesor Senior* y *Mateo · Estudiante Escéptico*), usando:
 - **LLM local OpenAI-compatible** (`http://127.0.0.1:8080/v1`, modelo por defecto `qwen4-35b-a3b-gsq-iq3xxs-abl-hpd7`) para expandir las 5 slides en un guion conversacional Anti-TDAH de ~20 minutos (o modo `--offline-script` determinista sin red para pruebas rápidas).
 - **Diapositivas HTML + Mermaid offline** renderizadas a PNG 1920×1080 con `/usr/bin/chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage` usando el bundle local `tools/video_assets/mermaid.min.js` (y fallback limpio con `PIL.Image` si Chromium no está disponible o falla).
 - **TTS neural 100 % offline con `piper-tts`** (`from piper_tts.voice import PiperVoice`) y las dos voces ya descargadas en:
@@ -27,7 +27,7 @@ Construir un pipeline 100 % local en Python (`>= 3.11`, tipado estricto con `fro
 2. **`tools/lecture_video/parser.py`**
    - `parse_lecture_session(session_dir: Path) -> LectureSession`
    - `discover_all_sessions(repo_root: Path, week_filter: str | None = None) -> list[Path]`
-   - Debe parsear limpiamente **las 77/77 sesiones** de `<semana>/lectures/session_*/` del repositorio (manejar variaciones menores en encabezados `## Slide 1 ...`, bloques ` ```mermaid `, bloques ` ```text ` / ` ```python `, tablas Markdown, bloques `> "..."`, `lightning_quiz.json` con cualquier estructura válida presente en el repo).
+   - Debe parsear limpiamente **las 81/81 sesiones** de `<semana>/lectures/session_*/` del repositorio (manejar variaciones menores en encabezados `## Slide 1 ...`, bloques ` ```mermaid `, bloques ` ```text ` / ` ```python `, tablas Markdown, bloques `> "..."`, `lightning_quiz.json` con cualquier estructura válida presente en el repo).
 
 3. **`tools/lecture_video/script_gen.py`**
    - `expand_script_with_llm(session: LectureSession, *, llm_url: str, model: str, target_minutes: float = 20.0, client: httpx.Client | None = None) -> list[DialogueSegment]`
@@ -71,7 +71,7 @@ Construir un pipeline 100 % local en Python (`>= 3.11`, tipado estricto con `fro
 ## Requisitos de Calidad y Verificación
 1. **No modificar ningún archivo existente del curso** (`week_*`, `exams/`, `scripts/`, `pyproject.toml`). Solo crear archivos nuevos dentro de `tools/lecture_video/`.
 2. **Suite de pruebas `tools/lecture_video/test_pipeline.py`** (100 % offline):
-   - Parseo real de **todas las 77/77 sesiones** del repositorio (verificando 5 slides, título no vacío, quiz válido).
+   - Parseo real de **todas las 81/81 sesiones** del repositorio (verificando 5 slides, título no vacío, quiz válido).
    - Expansión de guion con `httpx.MockTransport` (JSON limpio, JSON en code fence, limpieza de Markdown para TTS, y fallback ante fallo HTTP).
    - Renderizado real de PNG 1920×1080 (incluyendo al menos una slide con diagrama Mermaid de `session_01_data_model_protocols`).
    - Síntesis real con ambas voces Piper (`profesor` y `mateo`) y validación del archivo `.srt` generado.

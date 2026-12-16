@@ -2,7 +2,7 @@
 
 > **Propósito de este documento:** Syllabus oficial del curso, metodología didáctica adaptada para TDAH y especificación técnica para la generación de laboratorios de código (*Problem Sets*, *Machine Problems* y *Pruebas Quincenales*).
 
-* **Formato:** Curso semestral de especialidad + preparación intensiva + extensión de posgrado (`Módulos 0A–0C` + `Semanas 1–18`)
+* **Formato:** Curso semestral de especialidad + punto de partida para principiantes (`Módulo 00`) + preparación intensiva + extensión de posgrado (`Módulos 0A–0C` + `Semanas 1–18`)
 * **Carga total:** 38 ejercicios de nivelación (Python, Algoritmos y Stack) + 126 *Problem Sets* (`L01`–`L08`) + 12 *Machine Problems* (`MP1`–`MP11` · 294 funciones · ~31h) + 9 Pruebas Quincenales de Razonamiento + 3 semanas de Post-Entrenamiento y *Weight-Space Programming*
 * **Enfoque pedagógico:** Cápsulas teóricas breves (máx. 20 min), *live coding* guiado en IDE, práctica inmediata en caliente y evaluaciones centradas en pensar y diagnosticar (no en memorizar).
 
@@ -16,7 +16,7 @@ Todo laboratorio, *Problem Set* o *Prueba Quincenal* generado a partir de este s
 * **Runtime:** Python `>=3.11` gestionado con `uv` (`pyproject.toml` en la raíz).
 * **Dependencias base:** `pytest`, `pytest-asyncio`, `httpx`, `pydantic>=2.0`, `numpy`.
 * **Dependencias por unidad:**
-  * *Módulos 0A–0B:* Solo `stdlib` + `pytest` (cero dependencias externas para algoritmos y Python puro).
+  * *Módulos 00, 0A y 0B:* Solo `stdlib` + `pytest` (cero dependencias externas para algoritmos y Python puro).
   * *Unidad I–II:* `transformers`, `torch`, `sentence-transformers` (opcional para embeddings locales).
   * *Unidad IV:* `openai-agents`, `langgraph`.
   * *Unidad VII:* `peft`, `trl`, `datasets`, `accelerate` (y `mergekit` / `vllm` en Semana 18).
@@ -33,6 +33,7 @@ cs480-agentic-engineering/
 │   │   ├── station_2_tradeoffs.md
 │   │   └── station_3_code_surgery/
 │   └── ...
+├── week_00_python_from_zero/
 ├── week_00a_python_mastery/
 ├── week_00b_algorithms_dsa/
 ├── week_00c_stack_warmup/
@@ -103,6 +104,32 @@ En lugar de exámenes largos de memoria, cada 2 semanas se realiza un **Sprint d
 ---
 
 ## Fase Preparatoria: Maestría en Python, Algoritmos y Stack (Antes de Agentes)
+
+### Módulo 00: Python desde Cero (`week_00_python_from_zero`)
+**Objetivo:** Llevar a quien nunca ha programado hasta el nivel que el Módulo 0A da por sabido (funciones, colecciones, errores, clases y archivos), usando únicamente `stdlib` y el mismo ciclo `starter.py` → `pytest` del resto del curso. Incluye la guía `GUIA_TERMINAL_E_INSTALACION.md` (terminal, `uv`, VS Code y primera prueba) y el mini-proyecto `mp00_rule_based_chatbot`.
+
+#### 00.1. Primeros Pasos: Funciones, Variables y Texto
+- [ ] `py0_01_first_program` — Tus primeras funciones: `return` vs `print`, texto con f-strings y el ciclo rojo → verde de `pytest`.
+- [ ] `py0_02_variables_and_types` — Variables, operadores y tipos básicos (`int`, `float`, `str`, `bool`); convertir texto en números.
+- [ ] `py0_03_strings` — Trabajar con texto: métodos, índices, cortes (*slices*), `split` y palíndromos.
+
+#### 00.2. Decidir, Repetir y Empaquetar
+- [ ] `py0_04_conditionals` — Tomar decisiones con `if / elif / else`, comparaciones y `and / or / not`.
+- [ ] `py0_05_loops` — Repetir con `for`, `range` y `while`; el patrón del acumulador.
+- [ ] `py0_06_functions` — Parámetros por defecto, devolver dos valores, reutilizar funciones y pasar funciones como valores.
+
+#### 00.3. Colecciones
+- [ ] `py0_07_lists` — Listas: filtrar, transformar, ordenar, comprensiones y la trampa del alias.
+- [ ] `py0_08_dicts_and_sets` — Diccionarios y conjuntos; el patrón "contar cosas".
+
+#### 00.4. Errores, Clases y Archivos
+- [ ] `py0_09_reading_errors` — Leer *tracebacks* y salidas de `pytest` para cazar 4 bugs ya escritos (modo `debug`).
+- [ ] `py0_10_exceptions` — Manejar errores con `try / except` y lanzar los propios con `raise`.
+- [ ] `py0_11_classes_and_objects` — Clases, `__init__`, atributos y métodos (`Mensaje` y `Conversacion`).
+- [ ] `py0_12_files_and_modules` — Leer y escribir archivos con `with open`, y usar `import` (`math`, `datetime`, `pathlib`).
+- [ ] `mp00_rule_based_chatbot` — Mini-proyecto MP0: chatbot por palabras clave con historial, estadísticas y reglas cargadas desde archivo.
+
+---
 
 ### Módulo 0A: Maestría en Python (`week_00a_python_mastery`)
 **Objetivo del worker:** Generar 12 ejercicios de Python idiomático y avanzado usando únicamente `stdlib` para lograr fluidez completa antes de tocar APIs o frameworks.

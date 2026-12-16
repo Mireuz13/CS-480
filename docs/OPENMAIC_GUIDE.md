@@ -1,6 +1,6 @@
 # Guía de Clases Interactivas de 20 Minutos con OpenMAIC
 
-> **Bloque 1 del Formato Anti-TDAH (`20 / 35 / 15`):** Todas las semanas del curso (`week_00a` a `week_18`) incluyen una subcarpeta **`lectures/`** con **77 cápsulas de 20 minutos** preparadas para **[OpenMAIC](https://github.com/THU-MAIC/OpenMAIC)** (*Open Multi-Agent Interactive Classroom*: pizarra, slides, voz e interacción multi-agente).
+> **Bloque 1 del Formato Anti-TDAH (`20 / 35 / 15`):** Todas las semanas del curso (`week_00` a `week_18`) incluyen una subcarpeta **`lectures/`** con **81 cápsulas de 20 minutos** preparadas para **[OpenMAIC](https://github.com/THU-MAIC/OpenMAIC)** (*Open Multi-Agent Interactive Classroom*: pizarra, slides, voz e interacción multi-agente).
 
 ---
 

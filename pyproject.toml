@@ -37,6 +37,7 @@ posttraining = [
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = [
+    "week_00_python_from_zero",
     "week_00a_python_mastery",
     "week_00b_algorithms_dsa",
     "week_00c_stack_warmup",

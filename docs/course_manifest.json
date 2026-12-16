@@ -1,13 +1,180 @@
 {
   "course": "CS-480: Ingeniería de Sistemas Agénticos y Producción",
   "totals": {
-    "weeks": 21,
-    "exercises": 170,
-    "projects_and_minilabs": 18,
+    "weeks": 22,
+    "exercises": 182,
+    "projects_and_minilabs": 19,
     "exams": 9,
-    "openmaic_capsules": 77
+    "openmaic_capsules": 81
   },
   "weeks": [
+    {
+      "week_dir": "week_00_python_from_zero",
+      "title": "Módulo 00: Python desde Cero",
+      "exercises": [
+        {
+          "dir": "py0_01_first_program",
+          "id": "py0_01_first_program",
+          "title": "py0_01_first_program",
+          "description": "Tus primeras funciones: `return` vs `print`, texto con f-strings y el ciclo rojo → verde de `pytest`.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_02_variables_and_types",
+          "id": "py0_02_variables_and_types",
+          "title": "py0_02_variables_and_types",
+          "description": "Variables, operadores y tipos básicos (`int`, `float`, `str`, `bool`); convertir texto en números.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_03_strings",
+          "id": "py0_03_strings",
+          "title": "py0_03_strings",
+          "description": "Trabajar con texto: métodos, índices, cortes (*slices*), `split` y palíndromos.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_04_conditionals",
+          "id": "py0_04_conditionals",
+          "title": "py0_04_conditionals",
+          "description": "Tomar decisiones con `if / elif / else`, comparaciones y `and / or / not` (incluye notas chilenas 1.0–7.0).",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_05_loops",
+          "id": "py0_05_loops",
+          "title": "py0_05_loops",
+          "description": "Repetir con `for`, `range` y `while`; el patrón del acumulador.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_06_functions",
+          "id": "py0_06_functions",
+          "title": "py0_06_functions",
+          "description": "Parámetros por defecto, devolver dos valores, reutilizar funciones y pasar funciones como valores.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_07_lists",
+          "id": "py0_07_lists",
+          "title": "py0_07_lists",
+          "description": "Listas: filtrar, transformar, ordenar, comprensiones y la trampa del alias (copiar vs. compartir).",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_08_dicts_and_sets",
+          "id": "py0_08_dicts_and_sets",
+          "title": "py0_08_dicts_and_sets",
+          "description": "Diccionarios (clave → valor) y conjuntos; el patrón \"contar cosas\".",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_09_reading_errors",
+          "id": "py0_09_reading_errors",
+          "title": "py0_09_reading_errors",
+          "description": "Leer *tracebacks* y salidas de `pytest` para cazar 4 bugs ya escritos (tu primer ejercicio `debug`).",
+          "kind": "intro",
+          "mode": "debug",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_10_exceptions",
+          "id": "py0_10_exceptions",
+          "title": "py0_10_exceptions",
+          "description": "Manejar errores con `try / except` y lanzar los tuyos con `raise`.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_11_classes_and_objects",
+          "id": "py0_11_classes_and_objects",
+          "title": "py0_11_classes_and_objects",
+          "description": "Clases, `__init__`, atributos y métodos: un `Mensaje` y una `Conversacion` como las de un chat con un LLM.",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        },
+        {
+          "dir": "py0_12_files_and_modules",
+          "id": "py0_12_files_and_modules",
+          "title": "py0_12_files_and_modules",
+          "description": "Leer y escribir archivos con `with open`, y usar `import` (`math`, `datetime`, `pathlib`).",
+          "kind": "intro",
+          "mode": "implement",
+          "stack": "stdlib",
+          "difficulty": "intro",
+          "live": false
+        }
+      ],
+      "projects": [
+        {
+          "dir": "mp00_rule_based_chatbot",
+          "title": "MP0: Tu Primer Bot de Reglas",
+          "description": "6 métodos · ~1h30 · Chatbot por palabras clave con historial, /ayuda, estadísticas y reglas cargadas desde archivo."
+        }
+      ],
+      "lectures": [
+        {
+          "dir": "session_01_programs_terminal_variables",
+          "title": "Un Programa es una Receta Exacta: Terminal, Funciones, Variables y Texto",
+          "connected_labs": "py0_01 .. py0_03"
+        },
+        {
+          "dir": "session_02_decisions_loops_functions",
+          "title": "Decidir, Repetir y Empaquetar: if, Bucles y Funciones",
+          "connected_labs": "py0_04 .. py0_06"
+        },
+        {
+          "dir": "session_03_lists_dicts_sets",
+          "title": "Guardar Muchos Datos: Listas, Diccionarios, Conjuntos y la Trampa del Alias",
+          "connected_labs": "py0_07 .. py0_08"
+        },
+        {
+          "dir": "session_04_errors_classes_files",
+          "title": "Errores, Clases y Archivos: Listo para el Módulo 0A",
+          "connected_labs": "py0_09 .. py0_12, mp00"
+        }
+      ]
+    },
     {
       "week_dir": "week_00a_python_mastery",
       "title": "Módulo 0A: Maestría en Python",

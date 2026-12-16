@@ -7,6 +7,10 @@
 
 - Ver las **4 sesiones de 20 minutos** (slides, pizarra, prompt multi-agente y pregunta relámpago) en **[`lectures/`](./lectures/README.md)**.
 
+## Notebooks Interactivos
+
+- **12 notebooks** (uno por ejercicio) con el concepto en acción, prácticas con verificación inmediata y las pruebas del ejercicio real al final. Se abren en Google Colab o con `uv run --with jupyterlab jupyter lab`. Ver **[`notebooks/`](./notebooks/README.md)**.
+
 ## Ejercicios de la Semana
 
 | Carpeta | ID | Tipo / Modo | Stack | Dificultad | Descripción |

@@ -1,4 +1,4 @@
-"""Suite 100 % offline del pipeline de videos (parseo 77/77, LLM mock, render, TTS, end-to-end)."""
+"""Suite 100 % offline del pipeline de videos (parseo 81/81, LLM mock, render, TTS, end-to-end)."""
 
 from __future__ import annotations
 
@@ -25,18 +25,18 @@ E2E_SESSION = REPO_ROOT / "week_00a_python_mastery" / "lectures" / "session_01_d
 
 
 # ---------------------------------------------------------------------------
-# 1) Parseo real de las 77/77 sesiones
+# 1) Parseo real de las 81/81 sesiones
 # ---------------------------------------------------------------------------
 
 
-def test_discover_all_sessions_finds_77() -> None:
+def test_discover_all_sessions_finds_81() -> None:
     sessions = discover_all_sessions(REPO_ROOT)
-    assert len(sessions) == 77
+    assert len(sessions) == 81
 
 
-def test_parse_all_77_sessions() -> None:
+def test_parse_all_81_sessions() -> None:
     sessions = discover_all_sessions(REPO_ROOT)
-    assert len(sessions) == 77
+    assert len(sessions) == 81
     for session_dir in sessions:
         session = parse_lecture_session(session_dir)
         assert len(session.slides) == 5, f"{session_dir.name}: {len(session.slides)} slides"
