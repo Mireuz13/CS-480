@@ -1,0 +1,4 @@
+{
+  "_ayuda": "Si una clase tiene un video publicado (por ejemplo en YouTube), agrégalo aquí: \"session_XX_nombre\": \"https://...\". Un video local en videos/<session>.mp4 tiene prioridad.",
+  "videos": {}
+}

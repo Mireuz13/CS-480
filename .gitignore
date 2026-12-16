@@ -33,3 +33,6 @@ Thumbs.db
 # Local video rendering assets & generated lectures
 tools/video_assets/
 videos/
+
+# Sitio local del curso (progreso y copias originales de starter.py)
+.cs480_local/

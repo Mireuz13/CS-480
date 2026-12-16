@@ -26,6 +26,7 @@ uv run python scripts/check_progress.py
 uv run pytest week_01_model_apis/ps_001_parse_model_json/test_solution.py -v
 ```
 
+- **¿Prefieres estudiar en un sitio tipo curso online?** Ejecuta `uv run python -m course_site` y abre http://127.0.0.1:8480: módulos, clases (video, diapositivas y pregunta) antes de cada ejercicio, editor con botón para correr los tests y tu progreso guardado. Detalles en **[`course_site/README.md`](./course_site/README.md)**.
 - **¿Nunca has programado?** Empieza por **[`week_00_python_from_zero/`](./week_00_python_from_zero/README.md)** y su **[guía de terminal e instalación](./week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md)** (desde "qué es programar" hasta tu primera prueba en verde). Si prefieres aprender en el navegador, usa sus **[notebooks interactivos](./week_00_python_from_zero/notebooks/README.md)** (se abren en Google Colab); el Módulo 0A también tiene los **[suyos](./week_00a_python_mastery/notebooks/README.md)**.
 - **¿Eres estudiante?** Empieza aquí: **[`docs/STUDENT_GUIDE.md`](./docs/STUDENT_GUIDE.md)** (configuración en 1 minuto para **Antigravity** y **VS Code**, ritual de estudio y uso del Tutor Socrático).
 - **¿Cómo ver las Cápsulas Teóricas de 20 min en OpenMAIC?** Guía paso a paso: **[`docs/OPENMAIC_GUIDE.md`](./docs/OPENMAIC_GUIDE.md)** (cada semana incluye sus sesiones en `<semana>/lectures/`).
