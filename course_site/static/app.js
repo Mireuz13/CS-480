@@ -492,23 +492,31 @@
     ]);
   }
 
-  function bottomBar(step, { extra = [] } = {}) {
+  function bottomBar(step, { extra = [], prevLink = null, nextLink = null, label = null } = {}) {
     const prev = S.flat[step.flatIndex - 1];
     const next = S.flat[step.flatIndex + 1];
     const dots = h("div", { class: "step-dots" }, step.lesson.steps.map((s) =>
       h("a", { href: "#/s/" + s.id, title: s.title, class: `${isDone(s.id) ? "done" : ""} ${s.id === step.id ? "current" : ""}` })));
-    const nextBtn = next
-      ? h("a", { class: "btn yellow", href: "#/s/" + next.id, title: next.title }, "Siguiente →")
-      : h("a", { class: "btn yellow", href: "#/" }, "Terminar");
+    const nextBtn = nextLink
+      ? h("a", { class: "btn yellow", href: nextLink.href, title: nextLink.title || "" }, nextLink.label)
+      : next
+        ? h("a", { class: "btn yellow", href: "#/s/" + next.id, title: next.title }, "Siguiente →")
+        : h("a", { class: "btn yellow", href: "#/" }, "Terminar");
+    const prevBtn = prevLink
+      ? h("a", { class: "btn ghost-dark", href: prevLink.href, title: prevLink.title || "" }, "←", h("span", { class: "lbl" }, " " + prevLink.label))
+      : prev ? h("a", { class: "btn ghost-dark", href: "#/s/" + prev.id, title: prev.title }, "←", h("span", { class: "lbl" }, " Anterior")) : h("span", {});
     const bar = h("div", { class: "bottombar" },
-      prev ? h("a", { class: "btn ghost-dark", href: "#/s/" + prev.id, title: prev.title }, "←", h("span", { class: "lbl" }, " Anterior")) : h("span", {}),
-      h("div", { class: "center" }, h("span", { class: "lbl" }, step.module.kind === "exam" ? "Estaciones" : `Lección ${step.lesson.number}`), dots),
+      prevBtn,
+      h("div", { class: "center" }, h("span", { class: "lbl" }, label || (step.module.kind === "exam" ? "Estaciones" : `Lección ${step.lesson.number}`)), dots),
       ...extra, nextBtn);
     document.body.append(bar);
     return { bar, nextBtn, dots };
   }
 
   async function renderStep(id, routeId) {
+    let paso = null;
+    const m = /^(.*)\/(?:paso\/(\d+)|(programa))$/.exec(id);
+    if (m && S.byId.has(m[1])) { id = m[1]; paso = m[3] || Number(m[2]); }
     const step = S.byId.get(id);
     if (!step) throw new Error("No encontré ese paso del curso.");
     refreshChrome.module = step.module.id;
@@ -519,7 +527,7 @@
     S.progress.last_step = step.id;
     api("/api/progress", { method: "POST", body: { id: step.id } }).catch(() => {});
     if (step.kind === "lecture") return renderLecture(step, routeId);
-    if (step.kind === "exercise") return renderExercise(step, routeId);
+    if (step.kind === "exercise") return renderExercise(step, routeId, paso);
     if (step.kind === "exam_station") return renderStation(step, routeId);
   }
 
@@ -706,13 +714,177 @@
     return box;
   }
 
+  // ------------------------------------------------------------------ lección paso a paso
+  // Si el ejercicio tiene notebook, la lección se hace aquí mismo: cada sección del
+  // notebook es un paso con celdas que se ejecutan en el sitio, y el último paso es
+  // el programa completo (starter.py con sus pruebas).
+  const pasosCache = new Map();  // ruta del notebook -> lo guardado (celdas, pasos hechos, último)
+
+  const pasoHref = (step, n, total) => `#/s/${step.id}/` + (n >= total ? "programa" : `paso/${n + 1}`);
+  const plainTitle = (t) => t.replace(/\*/g, "");
+
+  function savePasos(nbPath, patch) {
+    const saved = pasosCache.get(nbPath);
+    if (patch.done) saved.done = patch.done;
+    if (patch.last !== undefined) saved.last = patch.last;
+    return api("/api/pasos", { method: "POST", body: { notebook: nbPath, ...patch } }).catch((err) => toast(err.message));
+  }
+
+  async function renderExercise(step, routeId, paso) {
+    if (!step.notebook) return renderWorkspace(step, routeId, null);
+    const nb = await api("/api/notebook?path=" + encodeURIComponent(step.notebook.path));
+    if (stale(routeId)) return;
+    if (!nb.steps?.length) return renderWorkspace(step, routeId, null);
+    if (!pasosCache.has(nb.path)) pasosCache.set(nb.path, nb.saved);
+    nb.saved = pasosCache.get(nb.path);
+    const total = nb.steps.length;
+    let n = paso === "programa" ? total : paso ? paso - 1 : nb.saved.last || 0;
+    n = Math.max(0, Math.min(total, Number.isFinite(n) ? n : 0));
+    if (n !== nb.saved.last) savePasos(nb.path, { last: n });
+    if (n === total) return renderWorkspace(step, routeId, nb);
+    return renderPaso(step, nb, n, routeId);
+  }
+
+  function pasoStepper(step, nb, current) {
+    const total = nb.steps.length;
+    const done = new Set(nb.saved.done);
+    const chips = nb.steps.map((s, i) =>
+      h("a", { class: `paso-chip ${i === current ? "current" : ""} ${done.has(i) ? "done" : ""}`, href: pasoHref(step, i, total), title: plainTitle(s.title), "aria-current": i === current ? "step" : null },
+        h("span", { class: "n" }, done.has(i) ? "✓" : String(i + 1)),
+        h("span", { class: "t" }, inlineCode(plainTitle(s.title)))));
+    chips.push(h("a", { class: `paso-chip final ${current === total ? "current" : ""} ${isDone(step.id) ? "done" : ""}`, href: pasoHref(step, total, total), "aria-current": current === total ? "step" : null },
+      h("span", { class: "n" }, isDone(step.id) ? "✓" : String(total + 1)),
+      h("span", { class: "t" }, "Programa completo")));
+    const nav = h("nav", { class: "paso-stepper", "aria-label": "Pasos de la lección" }, h("div", { class: "paso-track" }, chips));
+    setTimeout(() => nav.querySelector(".paso-chip.current")?.scrollIntoView({ block: "nearest", inline: "center" }), 0);
+    return nav;
+  }
+
+  function renderPaso(step, nb, n, routeId) {
+    const total = nb.steps.length;
+    const paso = nb.steps[n];
+    const base = nb.path.split("/").slice(0, -1).join("/");
+    const saved = nb.saved;
+    const codeOf = (cell) => saved.cells[cell.key] ?? cell.source;
+    // Lo que va antes de una celda: todas las celdas de código anteriores de la lección.
+    const before = [];
+    nb.steps.slice(0, n).forEach((s) => s.cells.forEach((c) => { if (c.type === "code") before.push(c); }));
+    const checks = paso.cells.filter((c) => c.type === "code" && c.check);
+    const passed = new Set();
+    let saveTimer = null;
+    const pending = {};
+    const flush = () => {
+      clearTimeout(saveTimer);
+      if (!Object.keys(pending).length) return;
+      const cells = { ...pending };
+      for (const k of Object.keys(pending)) delete pending[k];
+      savePasos(nb.path, { cells });
+    };
+    S.cleanup.push(flush);
+
+    function markDone() {
+      if (saved.done.includes(n)) return;
+      savePasos(nb.path, { done: [...saved.done, n] });
+      stepper.replaceWith(stepper = pasoStepper(step, nb, n));
+    }
+
+    const body = h("div", { class: "paso-body" });
+    const editors = [];
+    paso.cells.forEach((cell) => {
+      if (cell.type === "markdown") {
+        body.append(h("div", { class: "paso-md" }, renderMarkdown(cell.source, base, { dark: true })));
+        return;
+      }
+      const prelude = before.slice();
+      before.push(cell);
+      const runBtn = h("button", { class: `btn small ${cell.check ? "yellow" : "primary"}` }, cell.check ? "✓ Comprobar" : "▶ Ejecutar");
+      const restoreBtn = h("button", { class: "tool-btn", hidden: !(cell.key in saved.cells) }, "Restaurar");
+      const out = h("div", { class: "paso-out", hidden: true });
+      const holder = h("div", { class: "paso-editor" });
+      const box = h("div", { class: `paso-cell ${cell.check ? "check" : ""}` },
+        h("div", { class: "paso-cell-head" },
+          h("span", { class: "paso-cell-label" }, cell.check ? "Comprobación" : "Código"),
+          h("span", { class: "spacer" }),
+          restoreBtn,
+          h("span", { class: "kbd-hint" }, h("kbd", {}, "Shift"), "+", h("kbd", {}, "Enter")),
+          runBtn),
+        holder, out);
+      body.append(box);
+      const cm = CodeMirror(holder, {
+        value: codeOf(cell), mode: "python", theme: "cs480", lineNumbers: true, indentUnit: 4, tabSize: 4,
+        indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity, lineWrapping: true,
+        extraKeys: {
+          Tab: (ed) => (ed.somethingSelected() ? ed.indentSelection("add") : ed.replaceSelection("    ", "end")),
+          "Shift-Tab": (ed) => ed.indentSelection("subtract"),
+          "Shift-Enter": () => run(), "Ctrl-Enter": () => run(), "Cmd-Enter": () => run(),
+        },
+      });
+      editors.push(cm);
+      cm.on("change", () => {
+        const code = cm.getValue();
+        if (code === cell.source) { delete saved.cells[cell.key]; pending[cell.key] = null; }
+        else { saved.cells[cell.key] = code; pending[cell.key] = code; }
+        restoreBtn.hidden = !(cell.key in saved.cells);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(flush, 1000);
+      });
+      restoreBtn.onclick = () => cm.setValue(cell.source);
+      let running = false;
+      async function run() {
+        if (running) return;
+        running = true;
+        runBtn.disabled = true;
+        out.hidden = false;
+        out.className = "paso-out";
+        out.innerHTML = "";
+        out.append(h("span", { class: "spinner" }), "  Ejecutando…");
+        try {
+          const res = await api("/api/snippet", { method: "POST", body: { code: cm.getValue(), prelude: prelude.map(codeOf) } });
+          out.innerHTML = "";
+          if (res.output) out.append(h("pre", {}, res.output));
+          if (res.error) out.append(h("pre", { class: "err" }, res.error));
+          if (cell.check) {
+            out.prepend(h("div", { class: `paso-verdict ${res.ok ? "ok" : "fail"}` },
+              res.ok ? "✓ Correcto" : "✗ Todavía no: revisa tu código de arriba y vuelve a comprobar"));
+            if (res.ok) passed.add(cell.key); else passed.delete(cell.key);
+            if (res.ok && checks.every((c) => passed.has(c.key))) { markDone(); toast("¡Paso completado!"); }
+          } else if (!res.output && !res.error) {
+            out.append(h("pre", { class: "quiet" }, "(se ejecutó sin mostrar nada)"));
+          }
+        } catch (err) {
+          out.innerHTML = "";
+          out.append(h("pre", { class: "err" }, err.message));
+        } finally {
+          running = false;
+          runBtn.disabled = false;
+        }
+      }
+      runBtn.onclick = run;
+    });
+
+    const isLast = n === total - 1;
+    const nextHref = pasoHref(step, n + 1, total);
+    const nextLabel = isLast ? "Programa completo →" : "Siguiente paso →";
+    let stepper = pasoStepper(step, nb, n);
+    app.innerHTML = "";
+    app.append(stepper, h("div", { class: "paso-page" },
+      h("div", { class: "eyebrow" }, `${step.module.title} · Lección ${step.lesson.number} · ${step.title}`),
+      h("h1", { class: "paso-title" }, h("span", { class: "paso-num" }, `Paso ${n + 1} de ${total + 1}`), inlineCode(plainTitle(paso.title))),
+      checks.length ? h("p", { class: "paso-hint" }, "Escribe tu código y presiona ", h("b", {}, "Comprobar"), ". El paso se marca como hecho cuando todo está correcto.") : null,
+      body));
+    setTimeout(() => editors.forEach((cm) => cm.refresh()), 0);
+    const prevLink = n > 0 ? { href: pasoHref(step, n - 1, total), label: "Paso anterior" } : null;
+    const { bar } = bottomBar(step, { prevLink, nextLink: { href: nextHref, label: nextLabel }, label: `Lección ${step.lesson.number} · Paso ${n + 1} de ${total + 1}` });
+    bar.querySelector(".btn.yellow").addEventListener("click", () => { if (!checks.length) markDone(); });
+  }
+
   // ------------------------------------------------------------------ ejercicio
-  async function renderExercise(step, routeId) {
+  async function renderWorkspace(step, routeId, nb) {
     const data = await api("/api/exercise?id=" + encodeURIComponent(step.id));
     if (stale(routeId)) return;
     app.innerHTML = "";
     const learnHidden = localStorage.getItem("cs480.learnHidden") === "1";
-    const ws = h("div", { class: `workspace ${learnHidden ? "learn-hidden" : ""}` });
+    const ws = h("div", { class: `workspace ${learnHidden ? "learn-hidden" : ""} ${nb ? "with-stepper" : ""}` });
 
     // Panel de instrucciones
     const modeHints = {
@@ -733,7 +905,7 @@
           step.stack ? h("span", { class: "pill" }, step.stack) : null),
         modeHints[step.mode] ? h("p", { style: "color:var(--yellow);font-size:14px;margin:12px 0 0" }, modeHints[step.mode]) : null,
         step.exam ? h("p", { style: "color:var(--yellow);font-size:14px;margin:12px 0 0" }, "Tienes 15 minutos. No abras la solución durante el intento.") : null),
-      step.notebook ? h("a", { class: "nb-link", href: "#/nb/" + step.notebook.path },
+      step.notebook && !nb ? h("a", { class: "nb-link", href: "#/nb/" + step.notebook.path },
         h("span", { class: "nb-icon", "aria-hidden": "true" }, "📓"),
         h("span", {}, h("b", {}, "Notebook de la lección"), h("small", {}, step.notebook.title))) : null,
       renderMarkdown(data.readme, step.path, { dark: true }));
@@ -780,6 +952,7 @@
       window.scrollTo(0, 0);
     }
     ws.append(h("div", { class: "ws-tabs" }, paneTabs), learn, editorPane, outPane);
+    if (nb) app.append(pasoStepper(step, nb, nb.steps.length));
     app.append(ws);
 
     const cm = CodeMirror(editorWrap, {
@@ -859,7 +1032,8 @@
       setTimeout(() => view.refresh(), 0);
     };
 
-    const { nextBtn } = bottomBar(step);
+    const total = nb ? nb.steps.length : 0;
+    const { nextBtn } = bottomBar(step, nb ? { prevLink: { href: pasoHref(step, total - 1, total), label: "Paso anterior" }, label: `Lección ${step.lesson.number} · Programa completo` } : {});
     if (isDone(step.id)) nextBtn.classList.add("pulse");
     runBtn.onclick = () => runTests();
 
@@ -882,6 +1056,7 @@
         refreshChrome(step.id);
         if (res.ok) {
           toast("¡Todo en verde! Ejercicio completado");
+          if (nb) document.querySelector(".paso-stepper")?.replaceWith(pasoStepper(step, nb, nb.steps.length));
           document.querySelector(".bottombar .btn.yellow")?.classList.add("pulse");
           document.querySelectorAll(".bottombar .step-dots a.current").forEach((d) => d.classList.add("done"));
         }

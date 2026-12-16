@@ -7,12 +7,14 @@ no puede escribir código ni correr pruebas en tu computador.
 
 from __future__ import annotations
 
+import base64
 import json
 import mimetypes
 import re
 import secrets
 import shlex
 import shutil
+import sys
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +23,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .catalog import build_catalog, load_video_links, step_index
+from .pasos import guided_steps, run_snippet
 from .runner import run_tests
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -53,6 +56,7 @@ class CourseState:
         self.token = secrets.token_urlsafe(24)
         self._lock = threading.Lock()
         self._run_locks: dict[str, threading.Lock] = {}
+        self.snippet_slots = threading.BoundedSemaphore(4)
         self.reload()
 
     # ---------- catálogo ----------
@@ -127,6 +131,64 @@ class CourseState:
     def run_lock(self, step_id: str) -> threading.Lock:
         with self._lock:
             return self._run_locks.setdefault(step_id, threading.Lock())
+
+    # ---------- lecciones paso a paso ----------
+    @property
+    def pasos_file(self) -> Path:
+        return self.state_dir / "pasos.json"
+
+    def load_pasos(self) -> dict[str, Any]:
+        try:
+            data = json.loads(self.pasos_file.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def pasos_for(self, notebook: str) -> dict[str, Any]:
+        entry = self.load_pasos().get(notebook)
+        entry = entry if isinstance(entry, dict) else {}
+        return {
+            "cells": entry.get("cells", {}) if isinstance(entry.get("cells"), dict) else {},
+            "done": entry.get("done", []) if isinstance(entry.get("done"), list) else [],
+            "last": entry.get("last", 0) if isinstance(entry.get("last"), int) else 0,
+        }
+
+    def update_pasos(self, notebook: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Guarda lo que el estudiante escribió en las celdas, los pasos hechos y dónde quedó."""
+        with self._lock:
+            data = self.load_pasos()
+            entry = self.pasos_for(notebook)
+            cells = body.get("cells")
+            if isinstance(cells, dict):
+                for key, code in cells.items():
+                    if not isinstance(key, str) or len(key) > 40:
+                        raise ValueError("Celda inválida")
+                    if code is None:
+                        entry["cells"].pop(key, None)
+                    elif isinstance(code, str):
+                        entry["cells"][key] = code
+                    else:
+                        raise ValueError("Celda inválida")
+            done = body.get("done")
+            if isinstance(done, list):
+                entry["done"] = sorted(
+                    {int(n) for n in done if isinstance(n, int) and 0 <= n < 100}
+                )
+            last = body.get("last")
+            if isinstance(last, int) and 0 <= last < 100:
+                entry["last"] = last
+            data[notebook] = entry
+            self.state_dir.mkdir(parents=True, exist_ok=True)
+            tmp = self.pasos_file.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(self.pasos_file)
+            return entry
+
+    def notebook_rel(self, rel: str) -> str:
+        target = self.safe_repo_file(rel)
+        if target is None or target.suffix != ".ipynb":
+            raise LookupError("Notebook no disponible")
+        return str(target.relative_to(self.repo))
 
     # ---------- video ----------
     def video_for(self, step: dict[str, Any]) -> dict[str, Any]:
@@ -233,6 +295,8 @@ def srt_to_vtt(text: str) -> str:
 class Handler(BaseHTTPRequestHandler):
     server_version = "CS480Course/1.0"
     state: CourseState  # se asigna al crear el servidor
+    allowed_hosts: tuple[str, ...] = ()
+    password: str = ""
 
     # ---------- utilidades ----------
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - firma de la stdlib
@@ -266,13 +330,38 @@ class Handler(BaseHTTPRequestHandler):
     def _host_ok(self) -> bool:
         host = (self.headers.get("Host") or "").lower()
         port = int(self.server.server_address[1])  # type: ignore[index]
-        allowed = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
-        if host not in allowed:
-            return False
+        local = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+        origins = {f"http://{h}" for h in local}
+        if host not in local:
+            # Acceso por un túnel (por ejemplo desde Colab): solo dominios permitidos.
+            host = host.removesuffix(":443").rstrip(".")
+            if not any(host == d or host.endswith("." + d) for d in self.allowed_hosts):
+                sys.stderr.write(f"Host rechazado: {host!r}\n")
+                return False
+            origins = {f"https://{host}"}
         origin = self.headers.get("Origin")
-        if origin and origin.lower() not in {f"http://{h}" for h in allowed}:
+        if origin and origin.lower() not in origins:
+            sys.stderr.write(f"Origin rechazado: {origin!r} (Host {host!r})\n")
             return False
         return True
+
+    def _auth_ok(self) -> bool:
+        """Con contraseña (modo túnel), cada petición debe traerla por HTTP Basic."""
+        if not self.password:
+            return True
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(header[6:], validate=True).decode("utf-8")
+            except (ValueError, UnicodeDecodeError):
+                decoded = ""
+            if secrets.compare_digest(decoded.partition(":")[2], self.password):
+                return True
+        self.send_response(HTTPStatus.UNAUTHORIZED)
+        self.send_header("WWW-Authenticate", 'Basic realm="CS-480", charset="UTF-8"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
 
     def _api_ok(self) -> bool:
         return secrets.compare_digest(self.headers.get("X-CS480-Token", ""), self.state.token)
@@ -294,6 +383,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if not self._host_ok():
             self._error(HTTPStatus.FORBIDDEN, "Host no permitido")
+            return
+        if not self._auth_ok():
             return
         url = urlsplit(self.path)
         path = url.path
@@ -339,7 +430,12 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self) -> None:
-        if not self._host_ok() or not self._api_ok():
+        if not self._host_ok():
+            self._error(HTTPStatus.FORBIDDEN, "Petición no permitida")
+            return
+        if not self._auth_ok():
+            return
+        if not self._api_ok():
             self._error(HTTPStatus.FORBIDDEN, "Petición no permitida")
             return
         try:
@@ -399,7 +495,16 @@ class Handler(BaseHTTPRequestHandler):
             if target is None or target.suffix != ".ipynb":
                 raise LookupError("Notebook no disponible")
             rel = str(target.relative_to(st.repo))
-            self._json({"path": rel, "cells": notebook_cells(target), **st.notebook_info(rel)})
+            cells = notebook_cells(target)
+            self._json(
+                {
+                    "path": rel,
+                    "cells": cells,
+                    "steps": guided_steps(cells),
+                    "saved": st.pasos_for(rel),
+                    **st.notebook_info(rel),
+                }
+            )
         else:
             self._error(404, "Ruta de API desconocida")
 
@@ -423,6 +528,23 @@ class Handler(BaseHTTPRequestHandler):
             with st.run_lock(step_id):
                 code = st.reset_code(step)
             self._json({"code": code})
+        elif path == "/api/pasos":
+            rel = st.notebook_rel(str(body.get("notebook", "")))
+            self._json(st.update_pasos(rel, body))
+        elif path == "/api/snippet":
+            code = body.get("code")
+            prelude = body.get("prelude", [])
+            if not isinstance(code, str) or not isinstance(prelude, list):
+                raise ValueError("Falta el código")
+            if not all(isinstance(p, str) for p in prelude):
+                raise ValueError("Celdas anteriores inválidas")
+            if not st.snippet_slots.acquire(timeout=5):
+                self._error(409, "Hay demasiadas celdas corriendo a la vez")
+                return
+            try:
+                self._json(run_snippet(prelude, code))
+            finally:
+                st.snippet_slots.release()
         elif path == "/api/run":
             step = st.step(step_id, "exercise")
             code = body.get("code")
@@ -506,9 +628,24 @@ class Handler(BaseHTTPRequestHandler):
                 remaining -= len(chunk)
 
 
-def make_server(repo: Path, *, port: int, videos_dir: Path | None = None) -> ThreadingHTTPServer:
+def make_server(
+    repo: Path,
+    *,
+    port: int,
+    videos_dir: Path | None = None,
+    allowed_hosts: tuple[str, ...] = (),
+    password: str | None = None,
+) -> ThreadingHTTPServer:
+    """Servidor en 127.0.0.1. ``allowed_hosts`` abre el paso a un túnel y exige contraseña."""
+    hosts = tuple(h.strip().lower().lstrip(".") for h in allowed_hosts if h.strip())
+    if hosts and not password:
+        raise ValueError("Para abrir el sitio por un túnel hace falta una contraseña")
     state = CourseState(repo, videos_dir or repo / "videos")
-    handler = type("BoundHandler", (Handler,), {"state": state})
+    handler = type(
+        "BoundHandler",
+        (Handler,),
+        {"state": state, "allowed_hosts": hosts, "password": password or ""},
+    )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = True
     return server
