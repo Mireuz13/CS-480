@@ -115,6 +115,14 @@ class CourseState:
             shutil.copy2(backup, starter)
         return starter.read_text(encoding="utf-8")
 
+    def is_modified(self, step: dict[str, Any]) -> bool:
+        """True si el starter.py actual difiere del original del curso."""
+        backup = self.original_copy(step)
+        if not backup.is_file():
+            return False
+        starter = self.step_dir(step) / "starter.py"
+        return backup.read_bytes() != starter.read_bytes()
+
     def run_lock(self, step_id: str) -> threading.Lock:
         with self._lock:
             return self._run_locks.setdefault(step_id, threading.Lock())
@@ -321,7 +329,7 @@ class Handler(BaseHTTPRequestHandler):
                     "step": step,
                     "readme": readme.read_text(encoding="utf-8") if readme.is_file() else "",
                     "code": (folder / "starter.py").read_text(encoding="utf-8"),
-                    "modified": st.original_copy(step).is_file(),
+                    "modified": st.is_modified(step),
                     "has_solution": (folder / "solution.py").is_file(),
                 }
             )

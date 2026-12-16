@@ -11,6 +11,7 @@
     byPath: new Map(),   // ruta en el repo -> paso
     modules: new Map(),  // id de módulo -> módulo
     cleanup: [],         // funciones a correr al salir de una vista
+    routeId: 0,          // sube en cada navegación; una vista vieja no pinta encima de la nueva
   };
   const app = document.getElementById("app");
 
@@ -89,6 +90,13 @@
       watch.observe(box, { attributes: true, attributeFilter: ["hidden"] });
       return m;
     });
+  }
+
+  // Texto corto con `código` en línea (preguntas y opciones del quiz).
+  function inlineCode(text) {
+    const span = document.createElement("span");
+    span.innerHTML = esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+    return span;
   }
 
   const kindLabel = (s) => s.kind === "lecture" ? "clase" : s.kind === "exam_station" ? "estación" : s.exam ? "estación" : s.project ? "proyecto" : "ejercicio";
@@ -309,23 +317,30 @@
     document.body.querySelectorAll(".bottombar").forEach((b) => b.remove());
   }
 
+  // Una vista que esperó al servidor revisa con esto si el usuario ya se fue a otra.
+  const stale = (id) => id !== S.routeId;
+
   async function route() {
     runCleanup();
     toggleSyllabus(false);
+    document.getElementById("modal").hidden = true;
     window.scrollTo(0, 0);
-    const hash = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    const id = ++S.routeId;
+    let hash = "";
     try {
+      hash = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
       if (!hash) return renderHome();
-      if (hash.startsWith("m/")) return renderModule(hash.slice(2));
-      if (hash.startsWith("s/")) return renderStep(hash.slice(2));
-      if (hash.startsWith("doc/")) return renderDoc(hash.slice(4));
+      if (hash.startsWith("m/")) return await renderModule(hash.slice(2), id);
+      if (hash.startsWith("s/")) return await renderStep(hash.slice(2), id);
+      if (hash.startsWith("doc/")) return await renderDoc(hash.slice(4), id);
       return renderHome();
     } catch (err) {
-      showError(err);
+      if (!stale(id)) showError(err);
     }
   }
 
   function showError(err) {
+    runCleanup();
     app.innerHTML = "";
     app.append(h("div", { class: "error-box" }, h("p", {}, err.message || String(err)), h("a", { class: "btn", href: "#/" }, "Volver al inicio")));
   }
@@ -363,7 +378,9 @@
       grid.append(h("a", { class: `module-card ${module.kind === "exam" ? "exam" : ""}`, href: "#/m/" + module.id },
         h("div", { class: "eyebrow" }, module.kind === "exam" ? "Prueba quincenal · 45 min" : module.id.replace(/^week_/, "").split("_")[0].toUpperCase()),
         h("h3", {}, module.title.replace(/^(Módulo|Semana) [0-9A-Za-z]+: /, "")),
-        module.kind === "exam" ? h("div", { class: "meta" }, `Al cierre de: ${module.after}`) : null,
+        module.kind === "exam"
+          ? h("div", { class: "topics" }, `Se rinde al cierre de: ${module.after}`)
+          : h("ul", { class: "topics" }, module.lessons.filter((l) => l.steps[0]?.kind === "lecture").slice(0, 3).map((l) => h("li", {}, l.title))),
         h("div", { class: "mini-bar" }, h("div", { style: `width:${p.pct}%` })),
         h("div", { class: "meta" },
           h("span", {}, module.kind === "exam" ? `${exercises} estaciones` : `${lectures} clases · ${exercises} ejercicios`),
@@ -372,7 +389,7 @@
     app.append(hero, h("div", { class: "page" }, h("div", { class: "section-title" }, h("h2", {}, "Temario"), h("span", { class: "eyebrow" }, "en orden de estudio")), grid));
   }
 
-  async function renderModule(id) {
+  async function renderModule(id, routeId) {
     const module = S.modules.get(id);
     if (!module) throw new Error("No encontré ese módulo.");
     refreshChrome.module = module.id;
@@ -418,7 +435,14 @@
     }
     if (module.guides?.length) {
       side.append(h("div", { class: "side-card" }, h("h4", {}, "Guías"),
-        h("ul", {}, module.guides.map((g) => h("li", {}, h("a", { href: "#/doc/" + g }, g.split("/").pop().replace(/_/g, " ").replace(/\.md$/, "")))))));
+        h("ul", {}, module.guides.map((g) => {
+          const link = h("a", { href: "#/doc/" + g }, g.split("/").pop().replace(/_/g, " ").replace(/\.md$/, ""));
+          api("/api/doc?path=" + encodeURIComponent(g)).then((doc) => {
+            const title = /^#\s+(.+)$/m.exec(doc.markdown)?.[1];
+            if (title) link.textContent = title.replace(/[`*]/g, "").replace(/\s*\(.*\)\s*$/, "");
+          }).catch(() => {});
+          return h("li", {}, link);
+        }))));
     }
     if (module.notebooks?.length) {
       const dir = module.notebooks[0].split("/").slice(0, -1).join("/");
@@ -466,23 +490,26 @@
       ? h("a", { class: "btn yellow", href: "#/s/" + next.id, title: next.title }, "Siguiente →")
       : h("a", { class: "btn yellow", href: "#/" }, "Terminar");
     const bar = h("div", { class: "bottombar" },
-      prev ? h("a", { class: "btn ghost-dark", href: "#/s/" + prev.id, title: prev.title }, "← Anterior") : h("span", {}),
-      h("div", { class: "center" }, h("span", {}, step.module.kind === "exam" ? "Estaciones" : `Lección ${step.lesson.number}`), dots),
+      prev ? h("a", { class: "btn ghost-dark", href: "#/s/" + prev.id, title: prev.title }, "←", h("span", { class: "lbl" }, " Anterior")) : h("span", {}),
+      h("div", { class: "center" }, h("span", { class: "lbl" }, step.module.kind === "exam" ? "Estaciones" : `Lección ${step.lesson.number}`), dots),
       ...extra, nextBtn);
     document.body.append(bar);
     return { bar, nextBtn, dots };
   }
 
-  async function renderStep(id) {
+  async function renderStep(id, routeId) {
     const step = S.byId.get(id);
     if (!step) throw new Error("No encontré ese paso del curso.");
     refreshChrome.module = step.module.id;
     refreshChrome(step.id);
     stepCrumbs(step);
     app.innerHTML = '<div class="loading">Cargando…</div>';
-    if (step.kind === "lecture") return renderLecture(step);
-    if (step.kind === "exercise") return renderExercise(step);
-    if (step.kind === "exam_station") return renderStation(step);
+    // Recuerda la última visita para que "Continuar" vuelva aquí.
+    S.progress.last_step = step.id;
+    api("/api/progress", { method: "POST", body: { id: step.id } }).catch(() => {});
+    if (step.kind === "lecture") return renderLecture(step, routeId);
+    if (step.kind === "exercise") return renderExercise(step, routeId);
+    if (step.kind === "exam_station") return renderStation(step, routeId);
   }
 
   // ------------------------------------------------------------------ clase
@@ -508,8 +535,9 @@
     return { intro: introMd, slides };
   }
 
-  async function renderLecture(step) {
+  async function renderLecture(step, routeId) {
     const data = await api("/api/lecture?id=" + encodeURIComponent(step.id));
+    if (stale(routeId)) return;
     const { intro, slides } = parseSlides(data.slides);
     const quiz = (data.quiz && data.quiz.questions) || [];
     app.innerHTML = "";
@@ -525,7 +553,29 @@
         quiz.length ? h("span", { class: "pill" }, `${quiz.length} preguntas relámpago`) : null,
         isDone(step.id) ? h("span", { class: "pill project" }, "✓ clase vista") : null));
 
-    if (intro.trim()) page.append(renderMarkdown(intro, step.path));
+    if (intro.trim()) {
+      const introMd = renderMarkdown(intro, step.path);
+      const keyIdea = h("div", { class: "key-idea" });
+      const practice = [];
+      introMd.querySelectorAll(":scope > ul > li").forEach((li) => {
+        const label = (li.querySelector("strong")?.textContent || "").toLowerCase();
+        if (/^(curso|duración)/.test(label)) li.remove();
+        else if (/idea central/.test(label)) {
+          li.querySelector("strong").remove();
+          keyIdea.append(h("div", { class: "eyebrow" }, "Idea central"), h("p", {}, ...li.childNodes));
+          li.remove();
+        } else if (/puente/.test(label)) { practice.push(li); li.remove(); }
+      });
+      introMd.querySelectorAll(":scope > ul").forEach((ul) => { if (!ul.children.length) ul.remove(); });
+      const labs = step.lesson.steps.filter((s) => s.kind !== "lecture");
+      if (keyIdea.childElementCount) page.append(keyIdea);
+      if (labs.length) {
+        page.append(h("div", { class: "lecture-labs" },
+          h("span", { class: "eyebrow" }, "Después practicas en"),
+          labs.map((s) => h("a", { class: "lab-chip", href: "#/s/" + s.id }, h("span", { class: `status-dot ${isDone(s.id) ? "done" : ""}` }), s.title))));
+      }
+      if (introMd.textContent.trim()) page.append(introMd);
+    }
 
     // Diapositivas
     const tabSlides = h("button", { class: "tab active" }, "Diapositivas");
@@ -585,15 +635,15 @@
           buttons[oi].classList.add(ok ? "correct" : "wrong");
           buttons[q.correct_index]?.classList.add("correct");
           explain.hidden = false;
-          explain.textContent = (ok ? "✓ Correcto. " : "✗ No exactamente. ") + (q.explanation || "");
+          explain.replaceChildren(h("b", {}, ok ? "✓ Correcto. " : "✗ No exactamente. "), inlineCode(q.explanation || ""));
           answered++; if (ok) correct++;
           if (answered === quiz.length) {
             score.textContent = `Resultado: ${correct} de ${quiz.length}. ${correct === quiz.length ? "¡Impecable!" : "Revisa la explicación y sigue a los laboratorios."}`;
             setDone(step.id, { quiz_score: `${correct}/${quiz.length}` }).then(() => updateBar());
           }
-        } }, h("span", { class: "letter" }, "ABCDEFG"[oi]), h("span", {}, opt)));
+        } }, h("span", { class: "letter" }, "ABCDEFG"[oi]), inlineCode(opt)));
         opts.append(...buttons);
-        quizBox.append(h("div", { class: "q" }, h("p", { class: "qt" }, `${qi + 1}. ${q.question}`), opts, explain));
+        quizBox.append(h("div", { class: "q" }, h("p", { class: "qt" }, `${qi + 1}. `, inlineCode(q.question)), opts, explain));
       });
       const prevScore = S.progress.steps?.[step.id]?.quiz_score;
       if (prevScore) score.textContent = `La última vez sacaste ${prevScore}.`;
@@ -626,11 +676,13 @@
     } else if (video.type === "link" && video.embed) {
       box.append(h("iframe", { src: video.embed, allow: "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen", allowfullscreen: true, title: step.title }));
     } else if (video.type === "link") {
+      box.classList.add("empty");
       box.append(h("div", { class: "video-empty" },
         h("div", { class: "play" }, "▶"),
         h("p", {}, "El video de esta clase está publicado fuera del curso."),
         h("a", { class: "btn yellow", href: video.url, target: "_blank", rel: "noopener noreferrer" }, "Abrir video")));
     } else {
+      box.classList.add("empty");
       const copy = h("button", { class: "btn small ghost-dark", onclick: () => navigator.clipboard?.writeText(video.command).then(() => toast("Comando copiado")) }, "Copiar comando");
       box.append(h("div", { class: "video-empty" },
         h("div", { class: "play" }, "▶"),
@@ -644,8 +696,9 @@
   }
 
   // ------------------------------------------------------------------ ejercicio
-  async function renderExercise(step) {
+  async function renderExercise(step, routeId) {
     const data = await api("/api/exercise?id=" + encodeURIComponent(step.id));
+    if (stale(routeId)) return;
     app.innerHTML = "";
     const learnHidden = localStorage.getItem("cs480.learnHidden") === "1";
     const ws = h("div", { class: `workspace ${learnHidden ? "learn-hidden" : ""}` });
@@ -676,12 +729,24 @@
     // Editor
     const saveState = h("span", { class: "save-state" }, data.modified ? "Tu versión guardada" : "Original del curso");
     const editorWrap = h("div", { class: "editor-wrap" });
-    const toggleLearn = h("button", { class: "tool-btn", title: "Mostrar u ocultar instrucciones" }, learnHidden ? "Ver instrucciones" : "Ocultar instrucciones");
-    const resetBtn = h("button", { class: "tool-btn" }, "Reiniciar");
-    const solutionBtn = h("button", { class: "tool-btn", hidden: !data.has_solution }, "Ver solución");
+    const learnLabel = (hidden) => (hidden ? "☰ Instrucciones" : "⇤ Ocultar");
+    const toggleLearn = h("button", { class: "tool-btn", title: "Mostrar u ocultar las instrucciones", "aria-pressed": String(!learnHidden) }, learnLabel(learnHidden));
+    // Menú "¿Atascado?": reiniciar el código o mirar la solución de referencia.
+    const resetBtn = h("button", { class: "menu-item", role: "menuitem" }, h("b", {}, "Reiniciar el ejercicio"), h("small", {}, "Vuelve al starter.py original"));
+    const solutionBtn = h("button", { class: "menu-item", role: "menuitem", hidden: !data.has_solution }, h("b", {}, "Ver la solución"), h("small", {}, "Solo lectura, no toca tu código"));
+    const helpMenu = h("div", { class: "menu", role: "menu", hidden: true }, resetBtn, solutionBtn);
+    const helpBtn = h("button", { class: "tool-btn", "aria-haspopup": "menu", "aria-expanded": "false" }, "¿Atascado? ▾");
+    const helpWrap = h("div", { class: "menu-wrap" }, helpBtn, helpMenu);
+    const setMenu = (open) => { helpMenu.hidden = !open; helpBtn.setAttribute("aria-expanded", String(open)); };
+    helpBtn.onclick = (e) => { e.stopPropagation(); setMenu(helpMenu.hidden); };
+    const closeMenu = (e) => { if (!helpWrap.contains(e.target)) setMenu(false); };
+    document.addEventListener("click", closeMenu);
+    S.cleanup.push(() => document.removeEventListener("click", closeMenu));
+    const runBtn = h("button", { class: "btn primary run-btn" }, "▶ Ejecutar pruebas");
     const editorPane = h("section", { class: "editor-pane" },
-      h("div", { class: "pane-head" }, h("span", { class: "file-tab" }, "starter.py"), saveState, h("span", { class: "spacer" }), toggleLearn, resetBtn, solutionBtn),
-      editorWrap);
+      h("div", { class: "pane-head" }, toggleLearn, h("span", { class: "file-tab" }, "starter.py"), h("span", { class: "spacer" }), helpWrap),
+      editorWrap,
+      h("div", { class: "editor-foot" }, runBtn, h("span", { class: "kbd-hint" }, h("kbd", {}, "Ctrl"), "+", h("kbd", {}, "Enter")), h("span", { class: "spacer" }), saveState));
 
     // Resultados
     const outBody = h("div", { class: "output-body" },
@@ -689,9 +754,18 @@
         h("p", {}, "Aquí verás cada prueba en rojo o verde."),
         h("p", {}, "Escribe tu código y presiona ", h("strong", {}, "Ejecutar pruebas"), " o ", h("kbd", {}, "Ctrl"), " + ", h("kbd", {}, "Enter"), "."),
         S.progress.steps?.[step.id]?.last_result ? h("p", {}, `Último intento: ${S.progress.steps[step.id].last_result} pruebas en verde.`) : null));
-    const outPane = h("section", { class: "output-pane" }, h("div", { class: "pane-head" }, h("strong", {}, "Pruebas"), h("span", { class: "spacer" }), h("span", {}, "pytest · offline")), outBody);
+    const outPane = h("section", { class: "output-pane" }, h("div", { class: "pane-head" }, h("strong", {}, "Resultados"), h("span", { class: "spacer" }), h("span", { class: "muted-label" }, "pytest · sin internet")), outBody);
 
-    ws.append(learn, editorPane, outPane);
+    // En pantallas angostas se ve un panel a la vez, con pestañas.
+    const paneTabs = [["learn", "Instrucciones"], ["code", "Código"], ["out", "Resultados"]].map(([key, label]) =>
+      h("button", { class: "ws-tab", "data-pane": key, onclick: () => showPane(key) }, label));
+    function showPane(key) {
+      ws.dataset.pane = key;
+      paneTabs.forEach((b) => b.classList.toggle("active", b.dataset.pane === key));
+      if (key === "code") setTimeout(() => cm.refresh(), 0);
+      window.scrollTo(0, 0);
+    }
+    ws.append(h("div", { class: "ws-tabs" }, paneTabs), learn, editorPane, outPane);
     app.append(ws);
 
     const cm = CodeMirror(editorWrap, {
@@ -716,6 +790,7 @@
       },
     });
     setTimeout(() => cm.refresh(), 0);
+    showPane("learn");
 
     let dirty = false, saveTimer = null;
     async function saveNow() {
@@ -743,10 +818,12 @@
     toggleLearn.onclick = () => {
       const hidden = ws.classList.toggle("learn-hidden");
       localStorage.setItem("cs480.learnHidden", hidden ? "1" : "0");
-      toggleLearn.textContent = hidden ? "Ver instrucciones" : "Ocultar instrucciones";
+      toggleLearn.textContent = learnLabel(hidden);
+      toggleLearn.setAttribute("aria-pressed", String(!hidden));
       cm.refresh();
     };
     resetBtn.onclick = async () => {
+      setMenu(false);
       if (!(await confirmDialog("¿Volver al código original?", "Se reemplaza tu starter.py por la versión con la que parte el ejercicio. Tu código actual se pierde.", "Sí, reiniciar"))) return;
       const res = await api("/api/reset", { method: "POST", body: { id: step.id } });
       cm.setValue(res.code);
@@ -755,6 +832,7 @@
       saveState.textContent = "Original del curso";
     };
     solutionBtn.onclick = async () => {
+      setMenu(false);
       const attempts = S.progress.steps?.[step.id]?.attempts || 0;
       const warn = attempts
         ? "La solución de referencia es para comparar después de intentarlo. No reemplaza tu código."
@@ -767,8 +845,7 @@
       setTimeout(() => view.refresh(), 0);
     };
 
-    const runBtn = h("button", { class: "btn primary" }, "▶ Ejecutar pruebas");
-    const { nextBtn } = bottomBar(step, { extra: [runBtn] });
+    const { nextBtn } = bottomBar(step);
     if (isDone(step.id)) nextBtn.classList.add("pulse");
     runBtn.onclick = () => runTests();
 
@@ -778,13 +855,15 @@
       running = true;
       runBtn.disabled = true;
       clearTimeout(saveTimer);
+      const wasDirty = dirty;
       dirty = false;
-      saveState.textContent = "Guardado ✓";
       outBody.innerHTML = "";
       outBody.append(h("div", { class: "output-empty" }, h("span", { class: "spinner" }), "  Corriendo pytest…"));
       try {
         const res = await api("/api/run", { method: "POST", body: { id: step.id, code: cm.getValue() } });
+        if (!dirty) saveState.textContent = "Guardado ✓";
         showResults(res);
+        showPane(window.matchMedia("(max-width: 980px)").matches ? "out" : ws.dataset.pane);
         S.progress = await api("/api/progress");
         refreshChrome(step.id);
         if (res.ok) {
@@ -793,6 +872,8 @@
           document.querySelectorAll(".bottombar .step-dots a.current").forEach((d) => d.classList.add("done"));
         }
       } catch (err) {
+        // Si no corrió, el código tal vez no se guardó: vuelve a intentarlo.
+        if (wasDirty || dirty) { dirty = true; saveTimer = setTimeout(saveNow, 1200); }
         outBody.innerHTML = "";
         outBody.append(h("div", { class: "summary fail" }, err.message));
       } finally {
@@ -819,7 +900,7 @@
       const tests = [...res.tests].sort((a, b) => order[a.outcome] - order[b.outcome]);
       for (const t of tests) {
         const det = h("details", { class: `test ${t.outcome}`, open: (t.outcome === "failed" || t.outcome === "error") && tests.indexOf(t) < 3 },
-          h("summary", {}, h("span", { class: "mark" }, t.outcome === "passed" ? "✓" : t.outcome === "skipped" ? "–" : "✗"), h("span", { class: "name" }, t.name.replace(/^test_/, "").replace(/_/g, " "))));
+          h("summary", {}, h("span", { class: "mark" }, t.outcome === "passed" ? "✓" : t.outcome === "skipped" ? "–" : "✗"), h("span", { class: "name" }, prettyTestName(t.name))));
         if (t.message) det.append(h("pre", {}, t.message));
         outBody.append(det);
       }
@@ -828,9 +909,18 @@
     }
   }
 
+  // pytest escribe los parámetros no ASCII como \xa1 o \u00f1: se muestran como letras.
+  function prettyTestName(name) {
+    return name
+      .replace(/^test_/, "")
+      .replace(/\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})/g, (m, x, u) => String.fromCharCode(parseInt(x || u, 16)))
+      .replace(/_/g, " ");
+  }
+
   // ------------------------------------------------------------------ estación de prueba
-  async function renderStation(step) {
+  async function renderStation(step, routeId) {
     const doc = await api("/api/doc?path=" + encodeURIComponent(step.path));
+    if (stale(routeId)) return;
     app.innerHTML = "";
     const base = step.path.split("/").slice(0, -1).join("/");
     let remaining = 15 * 60, timer = null;
@@ -861,9 +951,10 @@
   }
 
   // ------------------------------------------------------------------ documento suelto
-  async function renderDoc(path) {
+  async function renderDoc(path, routeId) {
     refreshChrome(null);
     const doc = await api("/api/doc?path=" + encodeURIComponent(path));
+    if (stale(routeId)) return;
     const base = doc.path.split("/").slice(0, -1).join("/");
     const module = S.course.modules.find((m) => doc.path.startsWith(m.path + "/"));
     setCrumbs([{ label: "Inicio", href: "#/" }, ...(module ? [{ label: module.title, href: "#/m/" + module.id }] : []), { label: doc.path.split("/").pop() }]);

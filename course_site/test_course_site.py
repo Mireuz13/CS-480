@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
@@ -192,10 +193,14 @@ def test_correr_guardar_y_reiniciar(server: tuple[str, str, Path]) -> None:
     )
     assert status == 200 and result["ok"] is True and result["total"] == 1
     assert _call(base, "/api/progress", token)[1]["steps"][step]["done"] is True
+    exercise_url = "/api/exercise?id=" + urllib.parse.quote(step)
+    assert _call(base, exercise_url, token)[1]["modified"] is True
 
     status, reset = _call(base, "/api/reset", token, {"id": step})
     assert status == 200 and reset["code"] == original
     assert (repo / step / "starter.py").read_text() == original
+    # Tras reiniciar ya no cuenta como "tu versión", aunque quede la copia del original.
+    assert _call(base, exercise_url, token)[1]["modified"] is False
 
 
 def test_no_acepta_pasos_ni_archivos_fuera_del_curso(server: tuple[str, str, Path]) -> None:
