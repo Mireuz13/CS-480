@@ -26,7 +26,7 @@ uv run python scripts/check_progress.py
 uv run pytest week_01_model_apis/ps_001_parse_model_json/test_solution.py -v
 ```
 
-- **¿Nunca has programado?** Empieza por **[`week_00_python_from_zero/`](./week_00_python_from_zero/README.md)** y su **[guía de terminal e instalación](./week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md)** (desde "qué es programar" hasta tu primera prueba en verde).
+- **¿Nunca has programado?** Empieza por **[`week_00_python_from_zero/`](./week_00_python_from_zero/README.md)** y su **[guía de terminal e instalación](./week_00_python_from_zero/GUIA_TERMINAL_E_INSTALACION.md)** (desde "qué es programar" hasta tu primera prueba en verde). Si prefieres aprender en el navegador, usa sus **[notebooks interactivos](./week_00_python_from_zero/notebooks/README.md)** (se abren en Google Colab); el Módulo 0A también tiene los **[suyos](./week_00a_python_mastery/notebooks/README.md)**.
 - **¿Eres estudiante?** Empieza aquí: **[`docs/STUDENT_GUIDE.md`](./docs/STUDENT_GUIDE.md)** (configuración en 1 minuto para **Antigravity** y **VS Code**, ritual de estudio y uso del Tutor Socrático).
 - **¿Cómo ver las Cápsulas Teóricas de 20 min en OpenMAIC?** Guía paso a paso: **[`docs/OPENMAIC_GUIDE.md`](./docs/OPENMAIC_GUIDE.md)** (cada semana incluye sus sesiones en `<semana>/lectures/`).
 - **¿Vas a leer los papers de la semana?** Revisa el índice y preguntas guía: **[`readings/README.md`](./readings/README.md)**.

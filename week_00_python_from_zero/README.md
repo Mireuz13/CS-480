@@ -24,6 +24,10 @@ Sigue **[`GUIA_TERMINAL_E_INSTALACION.md`](./GUIA_TERMINAL_E_INSTALACION.md)**: 
 
 - Ver las **4 sesiones de 20 minutos** (slides, pizarra, prompt multi-agente y pregunta relámpago) en **[`lectures/`](./lectures/README.md)**.
 
+## Notebooks Interactivos
+
+- **13 notebooks** (uno por ejercicio y uno para el mini-proyecto) para aprender probando: ejemplos que ejecutas y cambias, prácticas con verificación inmediata y, al final, las pruebas del ejercicio real. Se abren en Google Colab sin instalar nada. Ver **[`notebooks/`](./notebooks/README.md)**.
+
 ## Ejercicios de la Semana
 
 | Carpeta | ID | Tipo / Modo | Stack | Dificultad | Descripción |
