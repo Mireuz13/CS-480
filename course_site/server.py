@@ -14,6 +14,7 @@ import re
 import secrets
 import shlex
 import shutil
+import sys
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -273,11 +274,14 @@ class Handler(BaseHTTPRequestHandler):
         origins = {f"http://{h}" for h in local}
         if host not in local:
             # Acceso por un túnel (por ejemplo desde Colab): solo dominios permitidos.
+            host = host.removesuffix(":443").rstrip(".")
             if not any(host == d or host.endswith("." + d) for d in self.allowed_hosts):
+                sys.stderr.write(f"Host rechazado: {host!r}\n")
                 return False
             origins = {f"https://{host}"}
         origin = self.headers.get("Origin")
         if origin and origin.lower() not in origins:
+            sys.stderr.write(f"Origin rechazado: {origin!r} (Host {host!r})\n")
             return False
         return True
 

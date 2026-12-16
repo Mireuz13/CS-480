@@ -309,3 +309,25 @@ def test_modo_tunel_exige_contrasena_y_dominio(mini_repo: Path) -> None:
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_modo_tunel_con_host_exacto(mini_repo: Path) -> None:
+    """Como lo usa el notebook de Colab: solo el subdominio de ese túnel."""
+    srv = make_server(
+        mini_repo, port=0, allowed_hosts=("mi-tunel.trycloudflare.com",), password="clave"
+    )
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    token = srv.RequestHandlerClass.state.token  # type: ignore[attr-defined]
+    auth = "Basic " + base64.b64encode(b"x:clave").decode()
+    try:
+        for host in ("mi-tunel.trycloudflare.com", "MI-TUNEL.trycloudflare.com:443"):
+            status = _call(
+                base, "/api/course", token, headers={"Host": host, "Authorization": auth}
+            )
+            assert status[0] == 200, host
+        otro = {"Host": "otro-tunel.trycloudflare.com", "Authorization": auth}
+        assert _call(base, "/api/course", token, headers=otro)[0] == 403
+    finally:
+        srv.shutdown()
+        srv.server_close()
