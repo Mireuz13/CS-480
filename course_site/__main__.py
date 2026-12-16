@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import threading
 import webbrowser
 from pathlib import Path
@@ -24,9 +25,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-browser", action="store_true", help="No abrir el navegador automáticamente"
     )
+    parser.add_argument(
+        "--allow-host",
+        action="append",
+        default=[],
+        metavar="DOMINIO",
+        help="Acepta visitas por un túnel con este dominio (ej. trycloudflare.com). "
+        "Exige --password o la variable CS480_PASSWORD.",
+    )
+    parser.add_argument(
+        "--password",
+        default=os.environ.get("CS480_PASSWORD"),
+        help="Contraseña que pide el navegador (usuario: cualquiera)",
+    )
     args = parser.parse_args(argv)
 
-    server = make_server(REPO_ROOT, port=args.port, videos_dir=args.videos)
+    if args.allow_host and not args.password:
+        parser.error("--allow-host necesita --password o la variable CS480_PASSWORD")
+    server = make_server(
+        REPO_ROOT,
+        port=args.port,
+        videos_dir=args.videos,
+        allowed_hosts=tuple(args.allow_host),
+        password=args.password,
+    )
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     totals = server.RequestHandlerClass.state.catalog["totals"]  # type: ignore[attr-defined]
     print(f"CS-480 listo en {url}")

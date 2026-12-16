@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import threading
 import urllib.error
@@ -270,6 +271,41 @@ def test_notebooks_y_videos_quedan_conectados(mini_repo: Path) -> None:
         assert video["type"] == "file" and " " not in video["url"]
         with urllib.request.urlopen(base + video["url"], timeout=10) as res:
             assert res.read() == b"video-de-prueba"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_modo_tunel_exige_contrasena_y_dominio(mini_repo: Path) -> None:
+    with pytest.raises(ValueError):
+        make_server(mini_repo, port=0, allowed_hosts=("trycloudflare.com",))
+    srv = make_server(
+        mini_repo, port=0, allowed_hosts=("trycloudflare.com",), password="clave-secreta"
+    )
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    token = srv.RequestHandlerClass.state.token  # type: ignore[attr-defined]
+    auth = "Basic " + base64.b64encode(b"curso:clave-secreta").decode()
+    tunnel = {"Host": "algo-al-azar.trycloudflare.com"}
+    try:
+        assert _call(base, "/api/course", token, headers=tunnel)[0] == 401
+        assert (
+            _call(base, "/api/course", token, headers={**tunnel, "Authorization": auth})[0] == 200
+        )
+        wrong = "Basic " + base64.b64encode(b"curso:otra").decode()
+        assert (
+            _call(base, "/api/course", token, headers={**tunnel, "Authorization": wrong})[0] == 401
+        )
+        other_host = {"Host": "trycloudflare.com.malo.example", "Authorization": auth}
+        assert _call(base, "/api/course", token, headers=other_host)[0] == 403
+        bad_origin = {**tunnel, "Authorization": auth, "Origin": "https://otro.example"}
+        assert _call(base, "/api/run", token, {"id": "x"}, bad_origin)[0] == 403
+        good_origin = {
+            **tunnel,
+            "Authorization": auth,
+            "Origin": "https://algo-al-azar.trycloudflare.com",
+        }
+        assert _call(base, "/api/progress", token, {"id": "x"}, good_origin)[0] != 403
     finally:
         srv.shutdown()
         srv.server_close()

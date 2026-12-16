@@ -28,4 +28,15 @@ Opciones: `--port 9000`, `--no-browser`, `--videos <carpeta>`.
 - **Seguridad:** el servidor escucha solo en `127.0.0.1` y exige un token por
   sesión en cada llamada.
 
+## Desde Colab
+
+[`abrir_en_colab.ipynb`](abrir_en_colab.ipynb) arranca el sitio dentro de Colab y lo
+abre con un túnel de Cloudflare (`cloudflared`, sin cuenta): te da un enlace
+`https://….trycloudflare.com` y una contraseña nueva en cada sesión.
+[Abrir en Colab](https://colab.research.google.com/github/Mireuz13/CS-480/blob/main/course_site/abrir_en_colab.ipynb).
+
+Por debajo usa `--allow-host trycloudflare.com` y la variable `CS480_PASSWORD`:
+fuera de `127.0.0.1` el sitio solo responde a ese dominio y pide la contraseña en
+cada petición. Lo que hagas ahí se pierde cuando Colab se desconecta.
+
 Tests del sitio: `uv run pytest course_site -q`.
